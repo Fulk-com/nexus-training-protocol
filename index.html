@@ -7,7 +7,7 @@
 <title>NEXUS — Software Development Training Protocol</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --green:#39F5A5; --cyan:#42D9F5; --blue:#4285F4;
@@ -871,7 +871,637 @@ table th,table td{padding:9px 12px}
 .vidcard .vidplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(255,0,51,.92);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 .vidcard:hover .vidplay{background:#ff0033;transform:translate(-50%,-50%) scale(1.07)}
 </style>
+
+<style id="nexus-minimal-ui">
+/* =====================================================================
+   NEXUS MINIMAL UI — 70% Neutral (Charcoal / Creamy Sand) + 30% Orange
+   Clean, calm, zero visual clutter. Supports Dark Mode & Light Mode.
+   ===================================================================== */
+:root,
+:root[data-theme="dark"]{
+  --orange:#D97706;
+  --orange-bright:#E58A2B;
+  --orange-hover:#C2660A;
+  --orange-soft:rgba(217,119,6,.12);
+  --orange-line:rgba(217,119,6,.36);
+  --on-orange:#121212;
+
+  --bg:#121212;
+  --bg2:#181818;
+  --sidebar-bg:#161616;
+  --topbar-bg:rgba(18,18,18,.94);
+  --panel:#1B1B1B;
+  --panel-solid:#1B1B1B;
+  --surface2:#151515;
+  --deep:#101010;
+
+  --tx:#F3F3F3;
+  --tx2:#A3A3A3;
+  --tx3:#737373;
+  --line:rgba(255,255,255,.09);
+  --line2:rgba(255,255,255,.16);
+  --hero-grid:rgba(255,255,255,.03);
+
+  --green:var(--orange-bright);
+  --cyan:var(--orange-bright);
+  --blue:#A3A3A3;
+  --ok:#22C55E;
+  --warn:#F59E0B;
+  --bad:#EF4444;
+  --glow:none;
+
+  --p-primary:var(--orange-bright);
+  --p-accent:var(--orange-bright);
+  --p-secondary:#A3A3A3;
+  --p-bg:var(--bg);
+  --p-surface:var(--panel);
+  --p-surface2:var(--surface2);
+  --p-deep:var(--deep);
+  --p-text:var(--tx);
+  --p-muted:var(--tx2);
+  --p-faint:var(--tx3);
+  --p-border:var(--line);
+  --p-border2:var(--line2);
+  --p-ok:#22C55E;
+  --p-warn:#F59E0B;
+  --p-bad:#EF4444;
+  --d-entity:var(--orange-bright);
+  --d-process:#E5E5E5;
+  --d-store:#A3A3A3;
+  --d-rel:#F59E0B;
+}
+
+:root[data-theme="light"]{
+  --orange:#D97706;
+  --orange-bright:#C2660A;
+  --orange-hover:#B45309;
+  --orange-soft:rgba(217,119,6,.12);
+  --orange-line:rgba(217,119,6,.36);
+  --on-orange:#FFFFFF;
+
+  --bg:#F4EDE2;
+  --bg2:#EFE6D8;
+  --sidebar-bg:#EFE6D8;
+  --topbar-bg:rgba(244,237,226,.94);
+  --panel:#FAF6EE;
+  --panel-solid:#FAF6EE;
+  --surface2:#EDE3D3;
+  --deep:#E6DAC7;
+
+  --tx:#1C1917;
+  --tx2:#57534E;
+  --tx3:#78716C;
+  --line:rgba(45,35,24,.10);
+  --line2:rgba(45,35,24,.18);
+  --hero-grid:rgba(45,35,24,.035);
+
+  --green:var(--orange-bright);
+  --cyan:var(--orange-bright);
+  --blue:#57534E;
+  --ok:#15803D;
+  --warn:#B45309;
+  --bad:#DC2626;
+  --glow:none;
+
+  --p-primary:var(--orange-bright);
+  --p-accent:var(--orange-bright);
+  --p-secondary:#57534E;
+  --p-bg:var(--bg);
+  --p-surface:var(--panel);
+  --p-surface2:var(--surface2);
+  --p-deep:var(--deep);
+  --p-text:var(--tx);
+  --p-muted:var(--tx2);
+  --p-faint:var(--tx3);
+  --p-border:var(--line);
+  --p-border2:var(--line2);
+  --p-ok:#15803D;
+  --p-warn:#B45309;
+  --p-bad:#DC2626;
+  --d-entity:var(--orange-bright);
+  --d-process:#1C1917;
+  --d-store:#57534E;
+  --d-rel:#B45309;
+}
+
+/* Remove dizzying background FX & particles */
+#bgfx, #particles { display:none !important; }
+::selection{ background:var(--orange-soft); }
+a{ color:var(--orange-bright); }
+:focus-visible{ outline:2px solid var(--orange-bright); }
+
+/* Sidebar & Brand */
+.sidebar{
+  background:var(--sidebar-bg) !important;
+  border-inline-end:1px solid var(--line) !important;
+  backdrop-filter:none !important;
+}
+.brand .sig{
+  background:var(--surface2) !important;
+  border:1px solid var(--orange-line) !important;
+  box-shadow:none !important;
+}
+.brand .sig svg{ stroke:var(--orange-bright) !important; }
+.brand .sig circle{ fill:var(--orange-bright) !important; }
+.brand h1{
+  background:none !important;
+  -webkit-background-clip:initial !important;
+  background-clip:initial !important;
+  color:var(--orange-bright) !important;
+}
+.nav-item{ color:var(--tx2) !important; }
+.nav-item:hover{ color:var(--tx) !important; background:var(--surface2) !important; }
+.nav-item.active{
+  color:var(--orange-bright) !important;
+  background:var(--orange-soft) !important;
+  border-color:var(--orange-line) !important;
+  border-inline-start:3px solid var(--orange) !important;
+  box-shadow:none !important;
+}
+
+/* Topbar & HUD */
+.topbar{
+  background:var(--topbar-bg) !important;
+  border-bottom:1px solid var(--line) !important;
+  backdrop-filter:blur(8px);
+}
+.chip, .iconbtn{
+  background:var(--surface2) !important;
+  border:1px solid var(--line2) !important;
+  color:var(--tx) !important;
+}
+.iconbtn:hover{ border-color:var(--orange-line) !important; color:var(--orange-bright) !important; }
+.xpbar{ background:var(--surface2) !important; border:1px solid var(--line) !important; }
+.xpbar>i{ background:var(--orange) !important; }
+
+/* Buttons */
+.btn{
+  background:var(--surface2);
+  border:1px solid var(--line2);
+  color:var(--tx);
+  box-shadow:none;
+}
+.btn:hover{ background:var(--deep); border-color:var(--line2); transform:none; }
+.btn.primary{
+  background:var(--orange) !important;
+  color:var(--on-orange) !important;
+  border:1px solid var(--orange) !important;
+  box-shadow:none !important;
+}
+.btn.primary:hover{
+  background:var(--orange-hover) !important;
+  border-color:var(--orange-hover) !important;
+  box-shadow:none !important;
+}
+.btn.ghost{
+  background:var(--surface2);
+  border-color:var(--line2);
+  color:var(--tx);
+}
+.btn.ghost:hover{ background:var(--deep); color:var(--tx); }
+
+/* Hero (Mission Control) */
+.hero{
+  background:var(--panel) !important;
+  border:1px solid var(--line) !important;
+  box-shadow:none !important;
+}
+.hero::before{
+  background-image:linear-gradient(var(--hero-grid) 1px,transparent 1px),linear-gradient(90deg,var(--hero-grid) 1px,transparent 1px) !important;
+  background-size:36px 36px !important;
+  mask-image:none !important;
+}
+.hero .hello{ color:var(--orange-bright) !important; }
+.hero h2{ color:var(--tx) !important; }
+.nextmission{
+  background:var(--surface2) !important;
+  border:1px solid var(--line) !important;
+  color:var(--tx) !important;
+}
+.nextmission .pulse{
+  background:var(--orange-bright) !important;
+  animation:none !important;
+  box-shadow:none !important;
+}
+
+/* Cards & Stats */
+.card{
+  background:var(--panel) !important;
+  border:1px solid var(--line) !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+}
+.card.glow{
+  border-color:var(--orange-line) !important;
+  box-shadow:none !important;
+}
+.stat{
+  background:var(--panel) !important;
+  border:1px solid var(--line) !important;
+}
+.stat::before{ display:none !important; }
+.stat .v{ color:var(--orange-bright) !important; }
+.stat .v.cy{ color:var(--orange-bright) !important; }
+.stat .v.wh{ color:var(--tx) !important; }
+.sec-title .tag{
+  color:var(--orange-bright) !important;
+  border-color:var(--orange-line) !important;
+  background:var(--orange-soft) !important;
+}
+.sec-title .line{ background:var(--line) !important; }
+
+/* Roadmap */
+.station .node{
+  background:var(--panel) !important;
+  border-color:var(--line2) !important;
+  color:var(--tx2) !important;
+  animation:none !important;
+}
+.station.done .node{
+  background:var(--orange-soft) !important;
+  color:var(--orange-bright) !important;
+  border-color:var(--orange-line) !important;
+  box-shadow:none !important;
+}
+.station.avail .node{
+  color:var(--orange-bright) !important;
+  border-color:var(--orange) !important;
+}
+.station.done .track{ background:var(--orange-line) !important; }
+.station.avail .stcard,
+.station.done .stcard{ border-color:var(--orange-line) !important; }
+.badge.done, .badge.avail{
+  background:var(--orange-soft) !important;
+  color:var(--orange-bright) !important;
+  border-color:var(--orange-line) !important;
+}
+.badge.xp{
+  background:var(--surface2) !important;
+  color:var(--orange-bright) !important;
+  border-color:var(--line2) !important;
+}
+
+/* Lesson Reading Environment */
+.reading{
+  background:var(--panel) !important;
+  color:var(--tx) !important;
+  border:1px solid var(--line) !important;
+  box-shadow:none !important;
+}
+.reading .rhead{
+  background:var(--surface2) !important;
+  border-bottom:1px solid var(--line) !important;
+  color:var(--tx) !important;
+}
+.reading .rhead .mod{ color:var(--orange-bright) !important; }
+.reading .rhead .meta{ color:var(--tx2) !important; }
+.reading .rbody h3{ color:var(--tx) !important; }
+.reading .rbody h3::before{ background:var(--orange-bright) !important; }
+.reading .rbody p, .reading .rbody ul, .reading .rbody ol{ color:var(--tx2) !important; }
+.endef{ color:var(--tx3) !important; }
+
+.objbox{
+  background:var(--surface2) !important;
+  border:1px solid var(--orange-line) !important;
+}
+.objbox .t{ color:var(--orange-bright) !important; }
+.termcard{
+  background:var(--surface2) !important;
+  border:1px solid var(--line2) !important;
+}
+.termcard .thead{
+  background:var(--orange-soft) !important;
+  border-bottom:1px solid var(--line) !important;
+}
+.termcard .thead .en-t,
+.termcard .thead .ar-t{ color:var(--orange-bright) !important; }
+.termcard .thead .say{ color:var(--tx2) !important; border-color:var(--line2) !important; }
+.termcard .tbody{ color:var(--tx2) !important; }
+.termcard .row .ic.a,
+.termcard .row .ic.e,
+.termcard .row .ic.x{
+  background:var(--panel) !important;
+  color:var(--orange-bright) !important;
+  border-color:var(--orange-line) !important;
+}
+
+.excard{
+  background:var(--surface2) !important;
+  border-inline-start:4px solid var(--orange) !important;
+}
+.excard.green{ border-inline-start-color:var(--orange) !important; background:var(--surface2) !important; }
+.excard.gold{ border-inline-start-color:var(--orange-bright) !important; background:var(--surface2) !important; }
+.excard .t{ color:var(--tx) !important; }
+.excard p{ color:var(--tx2) !important; }
+
+.callout.tip, .callout.info{
+  background:var(--surface2) !important;
+  border:1px solid var(--line2) !important;
+  color:var(--tx) !important;
+}
+.callout.warn{
+  background:var(--orange-soft) !important;
+  border:1px solid var(--orange-line) !important;
+  color:var(--tx) !important;
+}
+.tblwrap, .rsp-tbl{
+  background:var(--panel) !important;
+  border:1px solid var(--line) !important;
+}
+table.edu th, table th{
+  background:var(--surface2) !important;
+  color:var(--tx) !important;
+}
+table.edu td, table td{
+  border-top:1px solid var(--line) !important;
+  color:var(--tx2) !important;
+}
+table.edu tr:nth-child(even) td{ background:var(--surface2) !important; }
+.codeblock{
+  background:var(--deep) !important;
+  color:var(--tx) !important;
+  border:1px solid var(--line) !important;
+}
+.diag{
+  background:var(--deep) !important;
+  border:1px solid var(--line) !important;
+}
+.compare .col.a, .compare .col.b{
+  background:var(--surface2) !important;
+  border-color:var(--line2) !important;
+  color:var(--tx) !important;
+}
+.steps .step{ border-bottom-color:var(--line) !important; }
+.steps .step::before{
+  color:var(--orange-bright) !important;
+  background:var(--orange-soft) !important;
+  border-color:var(--orange-line) !important;
+}
+.steps .step .tt{ color:var(--tx) !important; }
+.term-chip{ background:var(--surface2) !important; border-color:var(--line) !important; }
+.term-chip b, .term-chip .ar{ color:var(--orange-bright) !important; }
+.lesson-foot{
+  background:var(--surface2) !important;
+  border-top:1px solid var(--line) !important;
+}
+.lesson-foot .done-flag{ color:var(--orange-bright) !important; }
+
+/* Quiz */
+.quiz{
+  background:var(--surface2) !important;
+  color:var(--tx) !important;
+  border:1px solid var(--line2) !important;
+}
+.quiz .qhead .t, .qnum{ color:var(--orange-bright) !important; }
+.qdots i{ background:var(--line2) !important; }
+.qdots i.cur{ background:var(--orange-bright) !important; box-shadow:none !important; }
+.qdots i.ok{ background:var(--ok) !important; }
+.qdots i.bad{ background:var(--bad) !important; }
+.opt{
+  background:var(--panel) !important;
+  border:1px solid var(--line2) !important;
+  color:var(--tx) !important;
+}
+.opt:hover:not(:disabled){
+  border-color:var(--orange-bright) !important;
+  background:var(--deep) !important;
+}
+.opt .key{
+  color:var(--orange-bright) !important;
+  border-color:var(--orange-line) !important;
+}
+.opt.correct{
+  background:rgba(34,197,94,.12) !important;
+  border-color:var(--ok) !important;
+  color:var(--tx) !important;
+}
+.opt.wrong{
+  background:rgba(239,68,68,.12) !important;
+  border-color:var(--bad) !important;
+  color:var(--tx) !important;
+}
+.feedback.ok{ background:rgba(34,197,94,.10) !important; border-color:var(--ok) !important; color:var(--tx) !important; }
+.feedback.no{ background:rgba(239,68,68,.08) !important; border-color:var(--bad) !important; color:var(--tx) !important; }
+.mitem, .ordit, .fillblank{
+  background:var(--panel) !important;
+  border-color:var(--line2) !important;
+  color:var(--tx) !important;
+}
+.mitem.sel{ border-color:var(--orange-bright) !important; background:var(--orange-soft) !important; box-shadow:none !important; }
+.qresult .ring{ background:conic-gradient(var(--orange-bright) calc(var(--p)*1%), var(--line2) 0) !important; }
+.qresult .ring::before{ background:var(--surface2) !important; }
+.qresult .ring b{ color:var(--orange-bright) !important; }
+
+/* Studio, My Studio, Lab, Final, Mentor, Settings */
+.studio-canvas, .ms-canvas{ background:var(--deep) !important; border-color:var(--line2) !important; }
+.pal .pi, .toolbtn, .ms-tab{
+  background:var(--surface2) !important;
+  border-color:var(--line2) !important;
+  color:var(--tx) !important;
+}
+.pal .pi.armed, .toolbtn.on, .ms-tab.on{
+  border-color:var(--orange) !important;
+  background:var(--orange-soft) !important;
+  color:var(--orange-bright) !important;
+  box-shadow:none !important;
+}
+.inspector, .ms-panel{
+  background:var(--panel) !important;
+  border-color:var(--line2) !important;
+  border-top-color:var(--orange) !important;
+}
+.inspector input[type=text], .inspector select, .inspector textarea,
+.ms-panel input[type=text], .ms-panel select, .ms-panel textarea,
+.seqadd select, .seqadd input, .relrow select,
+.rowitem input[type=text], .rowitem textarea, .rowitem select,
+.tcin input, .tcin textarea, .chatin input, #callIn, #aiUrl{
+  background:var(--deep) !important;
+  border-color:var(--line2) !important;
+  color:var(--tx) !important;
+}
+.ms-sql{ background:var(--deep) !important; color:var(--tx) !important; border-color:var(--line2) !important; }
+.seqrow, .relrow, .rowitem, .issue{ background:var(--surface2) !important; border-color:var(--line) !important; color:var(--tx) !important; }
+.clsbox{ background:var(--surface2) !important; border-color:var(--line2) !important; }
+.clsbox h4{ color:var(--orange-bright) !important; }
+.clsitem{ background:var(--panel) !important; border-color:var(--line) !important; }
+.bank .bchip{ background:var(--surface2) !important; border-color:var(--line2) !important; color:var(--tx) !important; }
+
+.fmis-head, .report{
+  background:var(--panel) !important;
+  border-color:var(--orange-line) !important;
+}
+.fmis-head::after{ color:var(--orange-soft) !important; }
+.ftask{ background:var(--surface2) !important; border-color:var(--line) !important; color:var(--tx) !important; }
+.ftask .n{ color:var(--orange-bright) !important; border-color:var(--orange-line) !important; }
+.ftask.done{ border-color:var(--orange) !important; }
+.ftask.done .st{ color:var(--orange-bright) !important; }
+.dombar .bar{ background:var(--deep) !important; }
+.dombar .bar i{ background:var(--orange) !important; }
+.report h3{ color:var(--orange-bright) !important; }
+
+.msg.ai{ background:var(--surface2) !important; border-color:var(--line2) !important; color:var(--tx) !important; }
+.msg.me{ background:var(--orange-soft) !important; border-color:var(--orange-line) !important; color:var(--tx) !important; }
+.msg .who{ color:var(--orange-bright) !important; }
+.chips .cbtn{ background:var(--surface2) !important; border-color:var(--line2) !important; color:var(--tx) !important; }
+
+.ach{ background:var(--surface2) !important; border-color:var(--line) !important; }
+.ach .aic{ background:var(--deep) !important; border-color:var(--line) !important; color:var(--tx3) !important; }
+.ach.won{ border-color:var(--orange-line) !important; }
+.ach.won .aic{
+  background:var(--orange-soft) !important;
+  color:var(--orange-bright) !important;
+  border-color:var(--orange-line) !important;
+  box-shadow:none !important;
+}
+.ach.won h4{ color:var(--orange-bright) !important; }
+
+.toast, .modal{
+  background:var(--panel) !important;
+  border-color:var(--line2) !important;
+  color:var(--tx) !important;
+}
+.modal h3{ color:var(--orange-bright) !important; }
+.seg{ border-color:var(--line2) !important; }
+.seg button{ color:var(--tx2) !important; }
+.seg button.on{ background:var(--orange-soft) !important; color:var(--orange-bright) !important; }
+.switch i{ background:var(--deep) !important; border-color:var(--line2) !important; }
+.switch input:checked+i{ background:var(--orange-soft) !important; border-color:var(--orange) !important; }
+.switch input:checked+i::after{ background:var(--orange-bright) !important; }
+
+.vidbox{ background:var(--surface2) !important; border-color:var(--line2) !important; }
+.vidhead{ color:var(--tx) !important; }
+.vidcap{ color:var(--tx2) !important; }
+
+/* Welcome Portal — clean & calm */
+#welcome{ background:var(--bg) !important; }
+#welcome .wgrid{
+  background-image:linear-gradient(var(--hero-grid) 1px,transparent 1px),linear-gradient(90deg,var(--hero-grid) 1px,transparent 1px) !important;
+  animation:none !important;
+}
+#welcome .sig{
+  background:var(--panel) !important;
+  border-color:var(--orange-line) !important;
+  box-shadow:none !important;
+  animation:none !important;
+}
+#welcome .sig svg{ color:var(--orange-bright) !important; }
+#welcome h1{
+  background:none !important;
+  -webkit-background-clip:initial !important;
+  background-clip:initial !important;
+  color:var(--orange-bright) !important;
+}
+#welcome .boot, #welcome .bootline{ color:var(--orange-bright) !important; }
+#welcome .quote{ color:var(--tx) !important; }
+#welcome .quote-ar{ color:var(--tx2) !important; }
+.bootbar{ background:var(--surface2) !important; }
+.bootbar i{ background:var(--orange) !important; }
+
+/* UX Guidance enhancements */
+a.nextmission{ display:flex; text-decoration:none; color:var(--tx); transition:border-color .15s, background .15s; cursor:pointer; }
+a.nextmission:hover{ border-color:var(--orange-line) !important; background:var(--orange-soft) !important; }
+a.nextmission .nm-arrow{ margin-inline-start:auto; color:var(--orange-bright); display:inline-flex; align-items:center; gap:4px; font-weight:700; font-size:.82rem; }
+.ux-guide{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+@media (max-width:780px){ .ux-guide{ grid-template-columns:1fr; } }
+.ux-step{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; gap:8px; }
+.ux-step.active-step{ border-color:var(--orange-line); }
+.ux-step .ux-num{ font-family:var(--font-en); font-size:.72rem; font-weight:800; letter-spacing:.12em; color:var(--orange-bright); }
+.ux-step h3{ font-size:1rem; font-weight:700; color:var(--tx); }
+.ux-step p{ font-size:.83rem; color:var(--tx2); line-height:1.65; flex:1; }
+.ux-step .stactions{ margin-top:4px; }
+.nav-item.is-locked{ opacity:.58; }
+
+/* PCB Electronic Title & Site Footer */
+.pcb-box{
+  position:relative;
+  display:block;
+  overflow:hidden;
+  margin-top:10px;
+  padding:28px 20px;
+  border-radius:12px;
+  background:var(--surface2);
+  border:1px solid var(--orange-line);
+}
+.pcb-title{
+  position:relative;
+  z-index:2;
+  display:block;
+  font-family:'Cairo', var(--font-ar) !important;
+  font-size:clamp(1.25rem, 2.35vw, 1.8rem) !important;
+  font-weight:800 !important;
+  line-height:1.45 !important;
+  margin:0 !important;
+  color:var(--tx) !important;
+  text-shadow: 0 0 10px rgba(245,158,11,.65), 0 0 22px rgba(217,119,6,.42) !important;
+  animation:none !important;
+}
+:root[data-theme="light"] .pcb-title{
+  color:var(--tx) !important;
+  text-shadow: 0 0 8px rgba(217,119,6,.35), 0 0 18px rgba(217,119,6,.20) !important;
+}
+.pcb-wires{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+  pointer-events:none;
+}
+.pcb-base{
+  fill:none;
+  stroke:var(--orange-bright);
+  stroke-width:1.2;
+  opacity:.18;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.pcb-sig{
+  fill:none;
+  stroke:#FFA94D;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  opacity:.72;
+}
+.pcb-sig.w1{ stroke-dasharray:26 140; animation: wireFlow1 3.4s linear infinite; }
+.pcb-sig.w2{ stroke-dasharray:18 120; animation: wireFlow2 4.1s linear infinite; }
+.pcb-sig.w3{ stroke-dasharray:22 150; animation: wireFlow1 2.9s linear infinite reverse; }
+.pcb-sig.w4{ stroke-dasharray:14 110; animation: wireFlow2 3.7s linear infinite reverse; }
+.pcb-pad{
+  fill:var(--orange-bright);
+  opacity:.45;
+  animation: padBlink 2.2s ease-in-out infinite;
+}
+.pcb-pad.p2{ animation-delay:.7s; }
+.pcb-pad.p3{ animation-delay:1.3s; }
+@keyframes wireFlow1{
+  from{ stroke-dashoffset: 166; }
+  to{ stroke-dashoffset: 0; }
+}
+@keyframes wireFlow2{
+  from{ stroke-dashoffset: 0; }
+  to{ stroke-dashoffset: 138; }
+}
+@keyframes padBlink{
+  0%, 100%{ opacity:.25; }
+  50%{ opacity:.85; }
+}
+.site-footer{
+  text-align:center;
+  padding:16px 20px 22px;
+  font-size:.78rem;
+  color:var(--tx3);
+  border-top:1px solid var(--line);
+  letter-spacing:.08em;
+  margin-top:auto;
+}
+.site-footer span{
+  color:var(--orange-bright);
+  font-weight:700;
+}
+</style>
 </head>
+
 <body>
 <div id="bgfx"><div class="grid"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
 <canvas id="particles"></canvas>
@@ -889,7 +1519,7 @@ table th,table td{padding:9px 12px}
     <div class="bootbar"><i id="bootbar"></i></div>
     <div class="bootline" id="bootline"></div>
     <div class="wbtns">
-      <button class="btn primary" id="initBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>INITIALIZE YOUR JOURNEY</span></button>
+      <button class="btn primary" id="initBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>ابدأ رحلتك الآن — INITIALIZE</span></button>
       <button class="skip" id="skipBtn">تخطي المقدمة — Skip intro</button>
     </div>
     <div class="noauth">
@@ -906,7 +1536,7 @@ table th,table td{padding:9px 12px}
     <div id="scrim"></div>
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="sig"><svg viewBox="0 0 24 24" fill="none" stroke="#39F5A5" stroke-width="1.6"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 8v8M8 10.5v3M16 10.5v3"/><circle cx="12" cy="12" r="1.6" fill="#39F5A5" stroke="none"/></svg></div>
+        <div class="sig"><svg viewBox="0 0 24 24" fill="none" stroke="var(--orange-bright)" stroke-width="1.6"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 8v8M8 10.5v3M16 10.5v3"/><circle cx="12" cy="12" r="1.6" fill="var(--orange-bright)" stroke="none"/></svg></div>
         <div><h1>NEXUS</h1><small>TRAINING PROTOCOL</small></div>
       </div>
       <nav id="nav" style="display:flex;flex-direction:column;gap:5px"></nav>
@@ -924,10 +1554,12 @@ table th,table td{padding:9px 12px}
         <div class="hud">
           <div class="xpwrap"><div class="lbl"><span id="rankLbl">INITIATE</span><span id="xpLbl">0 XP</span></div><div class="xpbar"><i id="xpFill"></i></div></div>
           <span class="chip lvl" id="xpChip">0 XP</span>
+          <button class="iconbtn" id="themeBtn" aria-label="Toggle theme" title="Dark / Light Mode"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
           <button class="iconbtn" id="langBtn" aria-label="Language mode"><span style="font-size:.72rem;font-weight:800;font-family:var(--font-en)" id="langLbl">AR+EN</span></button>
         </div>
       </header>
       <div class="content" id="content"></div>
+      <footer class="site-footer en" dir="ltr">powerd by <span>fulk</span></footer>
     </div>
   </div>
 </div>
@@ -998,7 +1630,7 @@ function loadState(){
       S.final=Object.assign(DEFAULT_STATE().final,o.final||{});}
   }catch(e){console.warn('state load failed',e)}
 }
-function save(){try{localStorage.setItem(LSKEY,JSON.stringify(S))}catch(e){toast('تعذر الحفظ في LocalStorage','err')}}
+function save(){try{localStorage.setItem(LSKEY,JSON.stringify(S))}catch(e){console.warn('localStorage unavailable',e)}}
 function logActivity(r,xp){S.activity.unshift({t:Date.now(),r,xp:xp||0}); S.activity=S.activity.slice(0,60);}
 
 /* ---------- ranks / xp ---------- */
@@ -1223,10 +1855,18 @@ function updateHUD(){
 
 /* ---------- router ---------- */
 const ROUTES={};
+let CURRENT_HASH=(location.hash&&location.hash.startsWith('#/'))?location.hash:'#/dashboard';
 function reg(path,fn,title){ROUTES[path]=fn; if(title)ROUTES[path+'/title']=title;}
-function navigate(h){location.hash=h;}
+function navigate(h){
+  if(!h)return;
+  CURRENT_HASH=h;
+  let changed=false;
+  try{if(location.hash!==h){location.hash=h;changed=true;}}catch(e){}
+  renderRoute();
+}
 function parseHash(){
-  let h=location.hash.replace(/^#\/?/,'');
+  const raw=(location.hash&&location.hash.startsWith('#/'))?location.hash:CURRENT_HASH;
+  let h=raw.replace(/^#\/?/,'');
   const parts=h.split('/').filter(Boolean);
   return {path:parts.join('/'), seg:parts};
 }
@@ -1252,7 +1892,7 @@ const NAV=[
   {h:'#/settings', ic:IC.set, ar:'الإعدادات', en:'Settings', key:'settings'}
 ];
 function renderNav(){
-  const cur=(location.hash.replace(/^#\/?/,'').split('/')[0]||'dashboard');
+  const cur=(parseHash().seg[0]||'dashboard');
   $('#nav').innerHTML=NAV.map(n=>{
     let mini='';
     if(n.key==='studio'&&STUDIO_EX.length)mini=`${studioDoneCount()}/${STUDIO_EX.length}`;
@@ -1262,7 +1902,9 @@ function renderNav(){
       const tot=fm.reduce((a,m)=>a+m.lessons.length,0), d=fm.reduce((a,m)=>a+moduleLessonsDone(m),0);
       if(tot)mini=d+'/'+tot;}
     const on=cur===n.key?' active':'';
-    return `<a class="nav-item${on}" href="${n.h}">${n.ic}<span>${S.prefs.langMode==='en'?n.en:n.ar}</span><span class="mini en">${mini}</span></a>`;
+    const locked=(n.key==='final'&&MODULES.length>3&&!moduleComplete(MODULES[3]));
+    if(locked&&!mini)mini='🔒';
+    return `<a class="nav-item${on}${locked?' is-locked':''}" href="${n.h}">${n.ic}<span>${S.prefs.langMode==='en'?n.en:n.ar}</span><span class="mini en">${mini}</span></a>`;
   }).join('');
 }
 function renderRoute(){
@@ -1278,7 +1920,16 @@ function renderRoute(){
 }
 
 /* ---------- theme (dark-only; light mode removed) ---------- */
-function applyTheme(){document.documentElement.dataset.theme='dark';}
+function applyTheme(){
+  const t = (S.prefs && S.prefs.theme === 'light') ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  const ic = document.getElementById('themeIcon');
+  if (ic) {
+    ic.innerHTML = t === 'dark'
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  }
+}
 
 /* ---------- particles ---------- */
 function initParticles(){
@@ -1328,10 +1979,10 @@ function runWelcome(){
 <script>
 /* ================= NEXUS SVG ENGINE ================= */
 const PALS={
-  light:{ink:'#16324A',line:'#41607A',muted:'#6B879B',green:'#0FA97C',cyan:'#0B7FA6',blue:'#3B78D8',warn:'#C08A00',red:'#CC4B5E',
-    fG:'#EDFAF4',fC:'#EDF7FB',fB:'#EFF4FC',fW:'#FDF6E7',paper:'#FFFFFF',halo:'#FFFFFF'},
-  dark:{ink:'#DFF3F5',line:'#4E7B8F',muted:'#8FB3BF',green:'#39F5A5',cyan:'#42D9F5',blue:'#7AA7F7',warn:'#FFC857',red:'#FF6B7A',
-    fG:'rgba(57,245,165,.10)',fC:'rgba(66,217,245,.10)',fB:'rgba(66,133,244,.12)',fW:'rgba(255,200,87,.10)',paper:'rgba(12,22,34,.85)',halo:'#0C1622'}
+  light:{ink:'#1C1917',line:'#57534E',muted:'#78716C',green:'#C2660A',cyan:'#D97706',blue:'#57534E',warn:'#B45309',red:'#DC2626',
+    fG:'rgba(217,119,6,.10)',fC:'rgba(217,119,6,.08)',fB:'rgba(87,83,78,.08)',fW:'rgba(217,119,6,.12)',paper:'#FAF6EE',halo:'#F4EDE2'},
+  dark:{ink:'#F3F3F3',line:'#737373',muted:'#A3A3A3',green:'#E58A2B',cyan:'#D97706',blue:'#A3A3A3',warn:'#F59E0B',red:'#EF4444',
+    fG:'rgba(217,119,6,.12)',fC:'rgba(217,119,6,.10)',fB:'rgba(255,255,255,.06)',fW:'rgba(245,158,11,.10)',paper:'#1B1B1B',halo:'#121212'}
 };
 function svgEsc(s){return esc(s);}
 function GB(w,h,pal){
@@ -1449,7 +2100,7 @@ function trim(n,tx,ty,pad){
 }
 function renderGraph(spec,kind,opts){
   opts=opts||{};
-  const g=new GB(spec.w||900,spec.h||560,opts.pal||'light');
+  const g=new GB(spec.w||900,spec.h||560,opts.pal||(S.prefs&&S.prefs.theme)||'dark');
   const nodes={};
   (spec.nodes||[]).forEach(n=>{nodes[n.id]=measureNode(Object.assign({},n),kind);});
   const edges=spec.edges||[];
@@ -1551,7 +2202,7 @@ function seqDiag(opts){
   const parts=opts.parts, msgs=opts.msgs;
   const W=opts.w||(parts.length*170+40);
   const H=opts.h||(110+msgs.length*44+40);
-  const g=new GB(W,H,opts.pal||'light');
+  const g=new GB(W,H,opts.pal||(S.prefs&&S.prefs.theme)||'dark');
   const xs=[];
   parts.forEach((p,i)=>{xs.push(60+i*((W-120)/(parts.length-1||1)));});
   parts.forEach((p,i)=>{
@@ -1622,7 +2273,7 @@ const DIAGRAMS={};
 
 /* --- SDLC circular cycle (clickable: data-hot ids) --- */
 DIAGRAMS.d_sdlc_cycle=function(){
-  const g=new GB(920,560,'dark');
+  const g=new GB(920,560,S.prefs.theme||'dark');
   const cx=460,cy=280,rx=300,ry=195;
   const phases=[
     ['plan','Planning','التخطيط','#3B78D8'],
@@ -1656,7 +2307,7 @@ DIAGRAMS.d_sdlc_cycle=function(){
 
 /* --- waterfall cascade --- */
 DIAGRAMS.d_waterfall=function(){
-  const g=new GB(920,430,'dark');
+  const g=new GB(920,430,S.prefs.theme||'dark');
   const st=['Requirements','Design','Implementation','Testing','Deployment','Maintenance'];
   const ar=['المتطلبات','التصميم','التنفيذ','الاختبار','النشر','الصيانة'];
   st.forEach((s,i)=>{
@@ -1674,7 +2325,7 @@ DIAGRAMS.d_waterfall=function(){
 
 /* --- agile sprint loop --- */
 DIAGRAMS.d_agile=function(){
-  const g=new GB(700,420,'dark');
+  const g=new GB(700,420,S.prefs.theme||'dark');
   const cx=350,cy=200,r=130;
   const steps=[['Plan','خطّط'],['Design','صمّم'],['Build','ابنِ'],['Test','اختبر'],['Review','راجع واعرض']];
   const pos=[];
@@ -1699,7 +2350,7 @@ DIAGRAMS.d_agile=function(){
 
 /* --- scrum pipeline --- */
 DIAGRAMS.d_scrum=function(){
-  const g=new GB(920,360,'dark');
+  const g=new GB(920,360,S.prefs.theme||'dark');
   const boxes=[
     ['Product Backlog','قائمة المنتج — كل الأفكار والمتطلبات المرتبة بالأهمية',g.p.blue],
     ['Sprint Planning','اجتماع تخطيط السباق — اختيار مهام السباق الحالي',g.p.cyan],
@@ -1724,7 +2375,7 @@ DIAGRAMS.d_scrum=function(){
 
 /* --- team roles --- */
 DIAGRAMS.d_team=function(){
-  const g=new GB(880,470,'dark');
+  const g=new GB(880,470,S.prefs.theme||'dark');
   g.b.push(g.ellipse(440,235,120,54,'Software\nProduct',{size:12}));
   const roles=[
     ['Project Manager','مدير المشروع — الوقت والميزانية',170,80,g.p.blue],
@@ -1746,7 +2397,7 @@ DIAGRAMS.d_team=function(){
 
 /* --- FR vs NFR panels --- */
 DIAGRAMS.d_req_types=function(){
-  const g=new GB(880,330,'dark');
+  const g=new GB(880,330,S.prefs.theme||'dark');
   g.b.push(g.rect(20,30,410,270,{rx:14,fill:g.p.fG,stroke:g.p.green,sw:1.6}));
   g.b.push(g.rect(450,30,410,270,{rx:14,fill:g.p.fC,stroke:g.p.cyan,sw:1.6}));
   g.b.push(g.mline(225,62,'Functional Requirements',{size:14,weight:800,fill:g.p.green}));
@@ -1766,7 +2417,7 @@ DIAGRAMS.d_req_types=function(){
 
 /* --- MoSCoW quadrants --- */
 DIAGRAMS.d_moscow=function(){
-  const g=new GB(880,360,'dark');
+  const g=new GB(880,360,S.prefs.theme||'dark');
   const q=[
     ['MUST HAVE','لازم — بدونها النظام يفشل. مثال: تسجيل الدخول',40,40,g.p.red],
     ['SHOULD HAVE','مهم — لكن يمكن تأجيلها نسخة قادمة. مثال: تقارير PDF',450,40,g.p.warn],
@@ -1783,7 +2434,7 @@ DIAGRAMS.d_moscow=function(){
 
 /* --- use case symbols legend --- */
 DIAGRAMS.d_uc_symbols=function(){
-  const g=new GB(900,430,'dark');
+  const g=new GB(900,430,S.prefs.theme||'dark');
   g.b.push(g.actor(70,80,'Actor',{size:11}));
   g.b.push(g.mline(160,80,'المستخدم المتفاعل مع النظام (خارج الحدود دائمًا)',{size:11,anchor:'start',fill:g.p.muted}));
   g.b.push(g.ellipse(420,75,80,24,'Use Case',{size:11.5}));
@@ -1839,7 +2490,7 @@ DIAGRAMS.d_uc_library=function(){
 
 /* --- activity symbols --- */
 DIAGRAMS.d_act_symbols=function(){
-  const g=new GB(900,420,'dark');
+  const g=new GB(900,420,S.prefs.theme||'dark');
   g.b.push(`<circle cx="80" cy="60" r="10" fill="${g.p.line}"/>`);
   g.b.push(g.mline(120,64,'Initial Node — نقطة البداية (دائرة سوداء ممتلئة)',{size:11,anchor:'start',fill:g.p.muted}));
   g.b.push(g.rect(60,100,90,34,{rx:9,fill:g.p.fG,stroke:g.p.green}));
@@ -1924,7 +2575,7 @@ DIAGRAMS.d_seq_login=function(){
 
 /* --- class symbols --- */
 DIAGRAMS.d_class_symbols=function(){
-  const g=new GB(900,470,'dark');
+  const g=new GB(900,470,S.prefs.theme||'dark');
   g.b.push(g.mline(70,30,'Class — فئة:',{size:12,weight:700,anchor:'start',fill:g.p.green}));
   g.b.push(g.mline(420,30,'الاسم / الخصائص (+public, -private) / الطرق — Visibility: + عام، - خاص، # محمي',{size:11,anchor:'start',fill:g.p.muted}));
   const cA=classBox(50,45,190,'BankAccount',['- owner: String','- balance: Double'],['+ deposit()','+ withdraw()'],g,{});
@@ -1944,7 +2595,7 @@ DIAGRAMS.d_class_symbols=function(){
 
 /* --- class example: library --- */
 DIAGRAMS.d_class_library=function(){
-  const g=new GB(900,560,'dark');
+  const g=new GB(900,560,S.prefs.theme||'dark');
   const person=classBox(360,20,200,'Person (abstract)',['- name: String','- email: String'],[],g,{stereo:'{abstract}'});
   const member=classBox(120,170,200,'Member',['- memberId: String'],['+ borrowBook()','+ returnBook()'],g,{});
   const librarian=classBox(600,170,200,'Librarian',['- staffId: String'],['+ addBook()','+ registerMember()'],g,{});
@@ -1961,7 +2612,7 @@ DIAGRAMS.d_class_library=function(){
 
 /* --- ERD symbols --- */
 DIAGRAMS.d_erd_symbols=function(){
-  const g=new GB(900,360,'dark');
+  const g=new GB(900,360,S.prefs.theme||'dark');
   g.b.push(g.mline(80,26,'Chen Notation — الترميز الأكاديمي:',{size:12,weight:700,anchor:'start',fill:g.p.green}));
   g.b.push(g.rect(40,45,130,40,{rx:0,fill:g.p.fG,stroke:g.p.green}));
   g.b.push(g.mline(105,69,'STUDENT',{size:11.5,weight:700}));
@@ -2000,7 +2651,7 @@ DIAGRAMS.d_erd_student=function(){
 
 /* --- DFD symbols --- */
 DIAGRAMS.d_dfd_symbols=function(){
-  const g=new GB(900,240,'dark');
+  const g=new GB(900,240,S.prefs.theme||'dark');
   g.b.push(g.rect(30,50,150,50,{rx:2,stroke:g.p.line,sw:1.5,fill:g.p.paper}));
   g.b.push(g.rect(34,54,142,42,{rx:2,stroke:g.p.line,sw:1}));
   g.b.push(g.mline(105,80,'External Entity',{size:11.5,weight:700}));
@@ -2069,7 +2720,7 @@ DIAGRAMS.d_dfd_level0=function(){
 
 /* --- client-server architecture --- */
 DIAGRAMS.d_arch=function(){
-  const g=new GB(920,430,'dark');
+  const g=new GB(920,430,S.prefs.theme||'dark');
   g.b.push(g.mline(60,26,'Client Side — جهة المستخدم (Frontend)',{size:12,weight:700,anchor:'start',fill:g.p.blue}));
   g.b.push(g.mline(600,26,'Server Side — جهة الخادم (Backend + Database)',{size:12,weight:700,anchor:'start',fill:g.p.green}));
   g.b.push(`<line x1="500" y1="40" x2="500" y2="410" stroke="${g.p.muted}" stroke-width="1" stroke-dasharray="5 5"/>`);
@@ -2111,7 +2762,7 @@ DIAGRAMS.d_arch=function(){
 
 /* --- testing pyramid --- */
 DIAGRAMS.d_testing=function(){
-  const g=new GB(860,420,'dark');
+  const g=new GB(860,420,S.prefs.theme||'dark');
   const layers=[
     {y:26, w:280, c:g.p.red, t:'Acceptance / UAT', d:'قبول المستخدم — هل حققنا احتياج العميل؟', side:'slowest · fewest'},
     {y:96, w:340, c:g.p.warn, t:'System Testing', d:'اختبار النظام كاملًا', side:''},
@@ -2132,7 +2783,7 @@ DIAGRAMS.d_testing=function(){
 
 /* --- git branch flow --- */
 DIAGRAMS.d_git=function(){
-  const g=new GB(900,300,'dark');
+  const g=new GB(900,300,S.prefs.theme||'dark');
   const y1=200, y2=100;
   const c1={x:80},c2={x:250},c3={x:620},c4={x:790};
   g.b.push(g.mline(80,40,'main',{size:12,weight:800,fill:g.p.green,mono:true,anchor:'start'}));
@@ -2160,7 +2811,7 @@ DIAGRAMS.d_git=function(){
 
 /* --- ui/ux strip --- */
 DIAGRAMS.d_uiux=function(){
-  const g=new GB(920,420,'dark');
+  const g=new GB(920,420,S.prefs.theme||'dark');
   const screens=[['Wireframe — هيكل رمادي',60,'#9AA7B0','بدون ألوان أو تفاصيل: أين يذهب كل عنصر؟'],['Mockup — تصميم بصري ثابت',360,'متعدد','ألوان وخطوط حقيقية لكن غير تفاعلي'],['Prototype — نموذج تفاعلي',660,'متعدد','قابل للنقر يحاكي المنتج النهائي']];
   screens.forEach(sc=>{
     g.b.push(g.rect(sc[2],60,220,150,{rx:10,fill:g.p.paper,stroke:g.p.line,sw:1.4}));
@@ -2187,7 +2838,7 @@ DIAGRAMS.d_uiux=function(){
 
 /* --- doc pipeline --- */
 DIAGRAMS.d_docpack=function(){
-  const g=new GB(920,190,'dark');
+  const g=new GB(920,190,S.prefs.theme||'dark');
   const st=[['Idea','فكرة'],['SRS / Requirements','مستند المتطلبات'],['Models\nUML · ERD · DFD','نمذجة'],['Wireframes & UI Flow','تصميم الواجهات'],['Backlog & Tasks','تقسيم لمهام'],['Code + Tests','تطوير واختبار'],['Release','إطلاق']];
   st.forEach((s,i)=>{
     const x=14+i*127;
@@ -2202,7 +2853,7 @@ DIAGRAMS.d_docpack=function(){
 
 /* --- DFD balancing mini --- */
 DIAGRAMS.d_dfd_balance=function(){
-  const g=new GB(900,300,'dark');
+  const g=new GB(900,300,S.prefs.theme||'dark');
   g.b.push(g.mline(150,30,'Context (المستوى الأعلى)',{size:12,weight:700,fill:g.p.cyan}));
   g.b.push(g.rect(60,55,150,44,{rx:2,stroke:g.p.line,fill:g.p.paper}));
   g.b.push(g.mline(135,81,'Student',{size:11.5,weight:600}));
@@ -4458,7 +5109,7 @@ function renderWidget(w){
       <div id="mscList">${items.map((it,i)=>`
         <div style="margin:12px 0;border-bottom:1px dashed rgba(66,217,245,.18);padding-bottom:10px">
           <div style="font-weight:600;font-size:.93rem">${esc(it.txt)}</div>
-          <select data-i="${i}" style="margin-top:7px;padding:7px 10px;border-radius:9px;border:1px solid rgba(66,217,245,.3);background:#122335;color:var(--tx);font-family:inherit;font-size:.85rem">
+          <select data-i="${i}" style="margin-top:7px;padding:7px 10px;border-radius:9px;border:1px solid rgba(66,217,245,.3);background:var(--deep);color:var(--tx);font-family:inherit;font-size:.85rem">
             <option value="">اختر الفئة…</option>
             <option value="must">Must Have — لازم</option>
             <option value="should">Should Have — مهم</option>
@@ -4481,7 +5132,7 @@ function bindWidgets(){
       seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
         picked[seg.dataset.i]=b.dataset.v;
         seg.querySelectorAll('button').forEach(x=>{x.classList.remove('on');x.style.background='';x.style.color='';});
-        b.classList.add('on'); b.style.background='rgba(57,245,165,.2)'; b.style.color='#39F5A5';
+        b.classList.add('on'); b.style.background='var(--orange-soft)'; b.style.color='var(--orange-bright)';
       });
     });
     cl.onclick=()=>{
@@ -4553,8 +5204,8 @@ reg('lesson',seg=>{
         <div class="done-flag" id="doneFlag" style="visibility:${done?'visible':'hidden'}">${IC.check} الدرس مكتمل — التقدم محفوظ</div>
         <div style="display:flex;gap:9px;flex-wrap:wrap">
           ${prev?`<a class="btn ghost sm" href="#/lesson/${prev.l.id}">${IC.arrowR} السابق: ${esc(prev.l.title.ar)}</a>`:''}
-          ${next?`<a class="btn sm" href="#/lesson/${next.l.id}">التالي: ${esc(next.l.title.ar)} ${IC.arrowL}</a>`:''}
-          <a class="btn primary sm" href="#/module/${m.id}">${IC.map} خريطة الوحدة</a>
+          ${next?`<a class="btn primary sm" href="#/lesson/${next.l.id}">التالي: ${esc(next.l.title.ar)} ${IC.arrowL}</a>`:''}
+          <a class="btn ${next?'ghost':'primary'} sm" href="#/module/${m.id}">${IC.map} خريطة الوحدة</a>
         </div>
       </div>
     </div>`;
@@ -4695,28 +5346,67 @@ reg('dashboard',()=>{
   $('#content').innerHTML=`
   <div class="hero"><div class="in">
     <div class="hello en">MISSION CONTROL</div>
-    <h2>أهلاً${S.callsign?' يا <span style="color:var(--green)">'+esc(S.callsign)+'</span>':''} — بروتوكول التدريب جارٍ</h2>
-    <div class="sub">أنت هنا لفهم كيف تعمل الأنظمة، لا لحفظ المصطلحات. رتبتك الحالية <b class="en" style="color:var(--green)">${r.en}</b> — ${r.ar}. ${n?`المتبقي للرتبة التالية <b class="en">${n.en}</b>: ${n.xp-S.xp} XP.`:'وصلت لأعلى رتبة في البروتوكول!'}</div>
+    <div class="pcb-box">
+      <svg class="pcb-wires" viewBox="0 0 760 88" preserveAspectRatio="none" aria-hidden="true">
+        <path class="pcb-base" d="M12 70 H112 L132 50 H238 L254 24 H372"/>
+        <path class="pcb-base" d="M748 18 H628 L604 42 H490 L468 68 H340"/>
+        <path class="pcb-base" d="M76 16 H196 L214 34 H312 L334 16 H446 L464 32 H570"/>
+        <path class="pcb-base" d="M690 72 H576 L552 52 H430 L408 74 H265 L245 58 H152"/>
+        <path class="pcb-sig w1" d="M12 70 H112 L132 50 H238 L254 24 H372"/>
+        <path class="pcb-sig w2" d="M748 18 H628 L604 42 H490 L468 68 H340"/>
+        <path class="pcb-sig w3" d="M76 16 H196 L214 34 H312 L334 16 H446 L464 32 H570"/>
+        <path class="pcb-sig w4" d="M690 72 H576 L552 52 H430 L408 74 H265 L245 58 H152"/>
+        <circle class="pcb-pad" cx="12" cy="70" r="2.3"/>
+        <circle class="pcb-pad p2" cx="372" cy="24" r="2.3"/>
+        <circle class="pcb-pad p3" cx="748" cy="18" r="2.3"/>
+        <circle class="pcb-pad" cx="340" cy="68" r="2.3"/>
+        <circle class="pcb-pad p2" cx="76" cy="16" r="2.3"/>
+        <circle class="pcb-pad p3" cx="570" cy="32" r="2.3"/>
+        <circle class="pcb-pad" cx="690" cy="72" r="2.3"/>
+        <circle class="pcb-pad p2" cx="152" cy="58" r="2.3"/>
+      </svg>
+      <h1 class="pcb-title">تم فتح غرفة العمليات – ابنِ عقليّة المهندس الذي يفهم الأنظمة</h1>
+    </div>
+    <div class="sub">أنت هنا لفهم كيف تعمل الأنظمة، لا لحفظ المصطلحات. رتبتك الحالية <b class="en" style="color:var(--orange-bright)">${r.en}</b> — ${r.ar}. ${n?`المتبقي للرتبة التالية <b class="en">${n.en}</b>: ${n.xp-S.xp} XP.`:'وصلت لأعلى رتبة في البروتوكول!'}</div>
     <div class="hacts">
-      ${next?`<a class="btn primary" href="#/lesson/${next.id}">${IC.play} استئناف: ${esc(next.title.ar)}</a>`:`<a class="btn primary" href="#/final">${IC.final} البروتوكول النهائي جاهز</a>`}
+      ${next?`<a class="btn primary" href="#/lesson/${next.id}">${IC.play} ${cp===0?'ابدأ من هنا: ':'استئناف: '}${esc(next.title.ar)}</a>`:`<a class="btn primary" href="#/final">${IC.final} البروتوكول النهائي جاهز</a>`}
       <a class="btn" href="#/roadmap">${IC.map} خريطة الرحلة</a>
       <a class="btn ghost" href="#/mentor">${IC.ai} اسأل المرشد الذكي</a>
     </div>
-    ${next?`<div class="nextmission"><span class="pulse"></span><div><b>المهمة الحالية:</b> ${esc((moduleOfLesson(next.id)||{title:{ar:''}}).title.ar)} → ${esc(next.title.ar)}</div></div>`:''}
+    ${next?`<a class="nextmission" href="#/lesson/${next.id}"><span class="pulse"></span><div><b>خطوتك التالية الآن:</b> ${esc((moduleOfLesson(next.id)||{title:{ar:''}}).title.ar)} ← ${esc(next.title.ar)}</div><span class="nm-arrow">ادخل الدرس ${IC.arrowL}</span></a>`:''}
   </div></div>
   <div class="statrow mt">
     <div class="stat"><div class="v">${S.xp}</div><div class="k">إجمالي الخبرة XP</div></div>
-    <div class="stat"><div class="v cy">${coursePercent()}%</div><div class="k">إتمام المنهج</div></div>
+    <div class="stat"><div class="v cy">${cp}%</div><div class="k">إتمام المنهج</div></div>
     <div class="stat"><div class="v wh">${MODULES.filter(m=>moduleComplete(m)).length}/${MODULES.length}</div><div class="k">وحدات مكتملة</div></div>
     <div class="stat"><div class="v cy">${Object.keys(S.ach).length}</div><div class="k">إنجازات مفتوحة</div></div>
   </div>
+  <div class="ux-guide">
+    <div class="ux-step active-step">
+      <div class="ux-num">STEP 01 · التعلّم</div>
+      <h3>${next?'اقرأ الدرس وأجب أسئلة الفحص':'كل الدروس الأساسية مكتملة'}</h3>
+      <p>${next?`الدرس الحالي: <b>${esc(next.title.ar)}</b> (${next.minutes} دقائق). إتمام الفحص يفتح لك التالي تلقائيًا.`:'أنهيت دروس الوحدات بنجاح ويمكنك الانتقال للمهمة النهائية.'}</p>
+      <div class="stactions"><a class="btn primary sm" href="${next?'#/lesson/'+next.id:'#/roadmap'}">${next?'افتح الدرس الآن':'عرض الخريطة'} ${IC.arrowL}</a></div>
+    </div>
+    <div class="ux-step">
+      <div class="ux-num">STEP 02 · التطبيق العملي</div>
+      <h3>ارسم المخططات واصطد الأخطاء</h3>
+      <p>طبّق ما تعلمته في استوديو المخططات ومختبر الأخطاء — مفتوحان دائمًا بدون قيود.</p>
+      <div class="stactions"><a class="btn sm" href="#/studio">الاستوديو</a><a class="btn ghost sm" href="#/lab">المختبر</a></div>
+    </div>
+    <div class="ux-step">
+      <div class="ux-num">STEP 03 · التقييم النهائي</div>
+      <h3>تحديات الوحدات والمهمة النهائية</h3>
+      <p>${finalAvail?'المهمة النهائية (Project Phoenix) متاحة الآن للتسليم والتقييم.':'أكمل الوحدات 01–04 لفتح المهمة النهائية (Project Phoenix).'}</p>
+      <div class="stactions"><a class="btn ${finalAvail?'primary':'ghost'} sm" href="${finalAvail?'#/final':'#/challenges'}">${finalAvail?'دخول المهمة النهائية':'التحديات المعرفية'} ${IC.arrowL}</a></div>
+    </div>
+  </div>
   <div class="grid2 mt">
     <div class="card"><div class="sec-title"><h2 style="font-size:1.05rem">${IC.studio} الاستوديو والمختبر</h2><div class="line"></div></div>
-      <div class="dombar"><span class="dn">تمارين المخططات</span><div class="bar"><i style="width:${studioPct}%;background:var(--green)"></i></div><span class="pv">${studioPct}%</span></div>
-      <div class="dombar"><span class="dn">حالات مختبر الأخطاء</span><div class="bar"><i style="width:${labPct}%;background:var(--cyan)"></i></div><span class="pv">${labPct}%</span></div>
-      <div class="small muted mt-s">الاستوديو والمختبر مفتوحان دائمًا بلا متطلبات، ومسار الرسم والتحليل له صفحة مستقلة مع تقييم خاص، والمهمة النهائية تُفتح بإكمال الوحدة الرابعة.</div>
-      <div class="stactions"><a class="btn sm" href="#/studio">إلى الاستوديو</a><a class="btn ghost sm" href="#/lab">إلى المختبر</a>
-      <a class="btn ${finalAvail?'primary':'ghost'} sm" href="#/final">${finalAvail?'المهمة النهائية متاحة':'المهمة النهائية (مقفل)'} ${IC.final}</a></div>
+      <div class="dombar"><span class="dn">تمارين المخططات</span><div class="bar"><i style="width:${studioPct}%"></i></div><span class="pv">${studioPct}%</span></div>
+      <div class="dombar"><span class="dn">حالات مختبر الأخطاء</span><div class="bar"><i style="width:${labPct}%"></i></div><span class="pv">${labPct}%</span></div>
+      <div class="small muted mt-s">الاستوديو والمختبر مفتوحان دائمًا بلا متطلبات، ومسار الرسم والتحليل له صفحة مستقلة مع تقييم خاص.</div>
+      <div class="stactions"><a class="btn sm" href="#/diagrams">مسار الرسم والتحليل</a><a class="btn ghost sm" href="#/mystudio">الرسم الحر</a></div>
     </div>
     <div class="card"><div class="sec-title"><h2 style="font-size:1.05rem">${IC.trophy} أحدث الإنجازات</h2><div class="line"></div></div>
       <div class="achgrid" style="grid-template-columns:1fr 1fr">
@@ -4820,13 +5510,25 @@ function boot(){
   initParticles();
   $('#menuBtn').onclick=()=>{$('#sidebar').classList.toggle('open');$('#scrim').classList.toggle('on');};
   $('#scrim').onclick=()=>{$('#sidebar').classList.remove('open');$('#scrim').classList.remove('on');};
+  const tb=$('#themeBtn');
+  if(tb)tb.onclick=()=>{
+    S.prefs.theme=(S.prefs.theme==='light')?'dark':'light';
+    save(); applyTheme(); renderRoute();
+    toast(S.prefs.theme==='light'?'تم تفعيل الوضع الفاتح (كريمي رملي)':'تم تفعيل الوضع الداكن (Dark Mode)','info');
+  };
   $('#langBtn').onclick=()=>{
     const order=['both','en','ar'];
     S.prefs.langMode=order[(order.indexOf(S.prefs.langMode)+1)%3];
     save(); applyLangMode(); renderRoute();
     toast('وضع اللغة: '+({both:'عربي + إنجليزي',ar:'تركيز عربي (المصطلحات تبقى بالإنجليزية)',en:'English focus (key terms stay bilingual)'})[S.prefs.langMode],'info');
   };
-  addEventListener('hashchange',renderRoute);
+  addEventListener('hashchange',()=>{if(location.hash&&location.hash.startsWith('#/')){CURRENT_HASH=location.hash;}renderRoute();});
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#/"]');
+    if(!a)return;
+    e.preventDefault();
+    navigate(a.getAttribute('href'));
+  });
   updateHUD();
   renderRoute();
   runWelcome();
@@ -5304,7 +6006,7 @@ function drawEditor(ex,st){
       case 'fork': body=`<rect x="${cx-65}" y="${cy-5}" width="130" height="10" rx="2" fill="#4E7B8F"/>`; break;
       default: body=g.box(cx-55,cy-18,110,36,n.label,{fill:'rgba(12,22,34,.85)'});
     }
-    const ring=selN?`<rect x="${cx-n._w/2-6}" y="${cy-n._h/2-6}" width="${n._w+12}" height="${n._h+12}" rx="10" fill="none" stroke="#39F5A5" stroke-width="1.6" stroke-dasharray="5 4"/>`:'';
+    const ring=selN?`<rect x="${cx-n._w/2-6}" y="${cy-n._h/2-6}" width="${n._w+12}" height="${n._h+12}" rx="10" fill="none" stroke="var(--orange-bright)" stroke-width="1.6" stroke-dasharray="5 4"/>`:'';
     const lock=fixed?g.mline(cx,cy-n._h/2-8,'🔒 ثابت',{size:9,fill:'#5F8494'}):'';
     g.b.push(`<g class="nd ${st.mode==='select'?'':'nd-drag'}" data-id="${n.id}" ${fixed?'data-fixed="1"':''}>${ring}${body}${lock}</g>`);
   });
@@ -5962,7 +6664,7 @@ function mountLabCase(cs){
     <div class="labcase">
       <div>${cs.kind==='text'
         ?`<div class="card"><div class="codeblock" style="white-space:pre-wrap;font-size:.9rem">${esc(cs.text)}</div></div>`
-        :`<div class="diag" style="background:#0C1622;border-color:var(--line2)">${renderGraph(cs.spec,cs.kind,{pal:'dark'})}</div>`}
+        :`<div class="diag" style="background:var(--deep);border-color:var(--line2)">${renderGraph(cs.spec,cs.kind,{pal:'dark'})}</div>`}
         <div class="hintbox mt"><div class="ht">${IC.bulb} طريقة الفحص</div>اقرأ المخطط كما يقرأه مُراجع محترف: رمز رمز — هل كل فاعل خارج الحدود؟ كل عملية لها مخرج؟ كل تدفق مُسمى؟ ثم راجع القائمة واختر العيوب الثابتة فقط.</div>
       </div>
       <div>
@@ -6408,7 +7110,7 @@ function renderFinalHub(){
       const t=fmTask(id);
       return `<a class="ftask ${st?'done':''}" href="${open?'#/final/'+id:'#/final'}"><span class="n">${id.toUpperCase()}</span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.t.ar)}</span><span class="st">${st?IC.check:''}</span></a>`;
     }).join('')}</div>
-    ${open?'':`<div class="callout warn" style="margin-top:14px">${IC.lock}<div>البروتوكول يُفتح بإكمال دروس الوحدات 01–04.</div></div>`}
+    ${open?'':`<div class="callout warn" style="margin-top:14px;align-items:center">${IC.lock}<div style="flex:1">البروتوكول يُفتح بإكمال دروس الوحدات 01–04.</div>${nextUpLesson()?`<a class="btn primary sm" href="#/lesson/${nextUpLesson().id}">اذهب لخطوتك الحالية ${IC.arrowL}</a>`:''}</div>`}
   </div>
   <div class="grid2 mt">
     <div class="card"><div class="sec-title"><h2 style="font-size:1.05rem">${IC.prog} معايير التقييم</h2><div class="line"></div></div>
@@ -6629,6 +7331,10 @@ function renderSettings(){
   <div class="grid2">
     <div class="card">
       <div class="sec-title"><h2 style="font-size:1.05rem">${IC.info} العرض واللغة</h2><div class="line"></div></div>
+      <div class="setrow"><div class="si"><div class="t">المظهر Theme</div><div class="d">الوضع الداكن (رمادي في أسود + 30% برتقالي) أو الوضع الفاتح (كريمي رملي + 30% برتقالي).</div></div>
+        <div class="seg" id="themeSeg">
+          <button data-v="dark" class="${(S.prefs.theme||'dark')==='dark'?'on':''}">Dark Mode</button>
+          <button data-v="light" class="${S.prefs.theme==='light'?'on':''}">Light Mode</button></div></div>
       <div class="setrow"><div class="si"><div class="t">وضع اللغة</div><div class="d">الافتراضي: عربي + إنجليزي — المصطلحات التقنية تبقى بالإنجليزية في كل الأوضاع.</div></div>
         <div class="seg" id="langSeg">
           <button data-v="both" class="${S.prefs.langMode==='both'?'on':''}">AR + EN</button>
@@ -6637,13 +7343,13 @@ function renderSettings(){
       <div class="setrow"><div class="si"><div class="t">الحركة والجزيئات</div><div class="d">تعطيلها يخفف الحمل البصري (وتُحترم تفضيلات reduce-motion تلقائيًا).</div></div>
         <label class="switch"><input type="checkbox" id="motionSw" ${S.prefs.motion?'checked':''}><i></i></label></div>
       <div class="setrow"><div class="si"><div class="t">اسمك في البروتوكول Callsign</div><div class="d">يظهر في غرفة المهمات وتقاريرك.</div></div>
-        <input type="text" id="callIn" value="${esc(S.callsign||'')}" placeholder="مثلاً: Phoenix-Analyst" style="width:200px;background:rgba(12,22,34,.7);border:1px solid rgba(66,217,245,.3);color:var(--tx);border-radius:9px;padding:9px 12px"></div>
+        <input type="text" id="callIn" value="${esc(S.callsign||'')}" placeholder="مثلاً: Phoenix-Analyst" style="width:200px;background:var(--deep);border:1px solid var(--line2);color:var(--tx);border-radius:9px;padding:9px 12px"></div>
     </div>
     <div class="card">
       <div class="sec-title"><h2 style="font-size:1.05rem">${IC.ai} المرشد الذكي — AI Mentor</h2><div class="line"></div></div>
       <p class="small muted">يعمل المرشد افتراضيًا بوضع محاكاة grounded يعتمد قاعدة معرفة المنهج (بلا أي اتصال خارجي ومفاتيح بلا حاجة). لربطه بنموذج حقيقي (مثل GLM) ضع رابط <b>نقطة وسيط من جهة الخادم</b> تبنيها أنت — لا تضع مفاتيح API هنا أبدًا، والمنصة لا ترسل بياناتك لأي جهة افتراضيًا.</p>
       <div class="setrow"><div class="si"><div class="t">رابط نقطة الوسيط (اختياري)</div><div class="d">POST يستقبل JSON {message, context} ويعيد {reply} — أو متوافق مع OpenAI chat completions.</div></div></div>
-      <input type="text" id="aiUrl" value="${esc(S.prefs.aiUrl||'')}" placeholder="https://your-server.example.com/ai-proxy" class="mono" style="width:100%;background:rgba(12,22,34,.7);border:1px solid rgba(66,217,245,.3);color:var(--tx);border-radius:9px;padding:9px 12px;direction:ltr;text-align:left">
+      <input type="text" id="aiUrl" value="${esc(S.prefs.aiUrl||'')}" placeholder="https://your-server.example.com/ai-proxy" class="mono" style="width:100%;background:var(--deep);border:1px solid var(--line2);color:var(--tx);border-radius:9px;padding:9px 12px;direction:ltr;text-align:left">
       <div class="stactions"><button class="btn sm" id="aiSave">حفظ الرابط</button><button class="btn ghost sm" id="aiTest">اختبار الاتصال</button><button class="btn danger sm" id="aiClear">إزالة</button></div>
     </div>
     <div class="card">
@@ -6661,6 +7367,7 @@ function renderSettings(){
       <div class="small muted" style="line-height:2">NEXUS — Software Development Training Protocol v1.0.<br>منصة تدريبية لتأسيس طلاب المشاريع على: SDLC، هندسة المتطلبات، UML، نمذجة البيانات ERD/DFD، التصميم والاختبار والتعاون.<br>الرحلة كاملة في 7–14 يومًا بواقع 60–90 دقيقة يوميًا. اللقب النهائي تدريبي وليس شهادة احترافية.</div>
     </div>
   </div>`;
+  const ts=$('#themeSeg');if(ts)ts.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.prefs.theme=b.dataset.v;save();applyTheme();renderSettings();translateUI($('#content'));});
   $('#langSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.prefs.langMode=b.dataset.v;save();applyLangMode();renderSettings();translateUI($('#content'));translateUI($('#crumbs'));refreshNav();});
   $('#motionSw').onchange=e=>{S.prefs.motion=e.target.checked;save();};
   $('#callIn').onchange=e=>{S.callsign=e.target.value.trim();save();toast('تم حفظ الاسم البروتوكولي','ok');};
@@ -6721,7 +7428,7 @@ function xTableCard(g,x,y,w,title,rows){
 
 /* --- module map: one system, four views --- */
 DIAGRAMS.x_map=function(){
-  const g=new GB(1120,540,'dark');
+  const g=new GB(1120,540,S.prefs.theme||'dark');
   const panel=(x,y,w,h,t,sub)=>{
     g.b.push(g.rect(x,y,w,h,{rx:12,fill:'rgba(66,217,245,.04)',stroke:g.p.line,sw:1.2}));
     g.b.push(g.mline(x+w/2,y+26,t,{size:15,weight:700,fill:g.p.cyan}));
@@ -6772,7 +7479,7 @@ DIAGRAMS.x_map=function(){
 
 /* --- annotated use case diagram --- */
 DIAGRAMS.x_uc_anatomy=function(){
-  const g=new GB(1120,660,'dark');
+  const g=new GB(1120,660,S.prefs.theme||'dark');
   g.b.push(g.rect(320,80,470,520,{rx:14,fill:'rgba(66,217,245,.05)',stroke:g.p.cyan,dash:true,sw:1.6}));
   g.b.push(g.mline(342,114,'Library System',{size:16.5,anchor:'start',fill:g.p.cyan,weight:700}));
   g.b.push(xBadge(g,320,80,2));
@@ -6818,7 +7525,7 @@ DIAGRAMS.x_uc_anatomy=function(){
 
 /* --- annotated activity diagram (swimlanes) --- */
 DIAGRAMS.x_act_anatomy=function(){
-  const g=new GB(1180,730,'dark');
+  const g=new GB(1180,730,S.prefs.theme||'dark');
   // lanes
   g.b.push(g.rect(60,60,300,610,{rx:10,fill:'rgba(66,217,245,.03)',stroke:g.p.line,sw:1.3}));
   g.b.push(g.rect(360,60,780,610,{rx:10,fill:'rgba(57,245,165,.03)',stroke:g.p.line,sw:1.3}));
@@ -6874,7 +7581,7 @@ DIAGRAMS.x_act_anatomy=function(){
 
 /* --- annotated sequence diagram --- */
 DIAGRAMS.x_seq_anatomy=function(){
-  const g=new GB(1120,640,'dark');
+  const g=new GB(1120,640,S.prefs.theme||'dark');
   const parts=[{x:130,actor:true,l:'Student'},{x:330,l:':Web UI'},{x:580,l:':API Server'},{x:830,l:':Database'}];
   parts.forEach(p=>{
     if(p.actor){ g.b.push(g.actor(p.x,78,p.l,{size:13.5})); }
@@ -6917,7 +7624,7 @@ DIAGRAMS.x_seq_anatomy=function(){
 
 /* --- annotated class diagram --- */
 DIAGRAMS.x_class_anatomy=function(){
-  const g=new GB(1120,620,'dark');
+  const g=new GB(1120,620,S.prefs.theme||'dark');
   const ph=xClassBox(g,410,55,300,'Person',
     ['+ name : String','# email : String','- passwordHash : String'],
     ['+ login() : Boolean','+ logout()']);
@@ -6964,7 +7671,7 @@ DIAGRAMS.x_class_anatomy=function(){
 
 /* --- annotated Chen ERD --- */
 DIAGRAMS.x_erd_chen=function(){
-  const g=new GB(1120,600,'dark');
+  const g=new GB(1120,600,S.prefs.theme||'dark');
   const oval=(x,y,rx,l,u)=>{ g.b.push(g.ellipse(x,y,rx,25,l,{size:13,weight:600})); if(u){} };
   // entities
   g.b.push(g.rect(90,240,170,64,{rx:2,fill:'rgba(57,245,165,.10)',stroke:g.p.green,sw:1.8}));
@@ -7017,7 +7724,7 @@ DIAGRAMS.x_erd_chen=function(){
 
 /* --- annotated crow's foot ERD --- */
 DIAGRAMS.x_erd_crow=function(){
-  const g=new GB(1120,560,'dark');
+  const g=new GB(1120,560,S.prefs.theme||'dark');
   const h1=xTableCard(g,60,150,280,'STUDENT',[
     {n:'student_id',t:'INT',tag:'PK'},{n:'name',t:'VARCHAR(100)',tag:''},{n:'email',t:'VARCHAR(150)',tag:''}]);
   xTableCard(g,420,150,300,'ENROLLMENT',[
@@ -7048,7 +7755,7 @@ DIAGRAMS.x_erd_crow=function(){
 
 /* --- annotated DFD level 0 --- */
 DIAGRAMS.x_dfd0=function(){
-  const g=new GB(1120,580,'dark');
+  const g=new GB(1120,580,S.prefs.theme||'dark');
   const ext=(x,y,w,l)=>{ g.b.push(g.rect(x,y,w,56,{rx:2,fill:g.p.paper,stroke:g.p.line,sw:1.6})); g.b.push(g.mline(x+w/2,y+34,l,{size:14.5,weight:600})); };
   const proc=(x,y,r,nm)=>{ g.b.push(g.circle(x,y,r,{fill:g.p.fC,stroke:g.p.cyan,sw:1.7})); g.b.push(g.mline(x,y+5,nm,{size:13,weight:600})); };
   ext(60,250,150,'Student');
@@ -7078,7 +7785,7 @@ DIAGRAMS.x_dfd0=function(){
 
 /* --- annotated DFD level 1 (decomposition + balancing) --- */
 DIAGRAMS.x_dfd1=function(){
-  const g=new GB(1120,560,'dark');
+  const g=new GB(1120,560,S.prefs.theme||'dark');
   g.b.push(g.rect(240,70,650,420,{rx:12,fill:'rgba(66,217,245,.03)',stroke:g.p.cyan,dash:true,sw:1.4}));
   g.b.push(g.mline(258,98,'Inside 1.0 Manage Borrowing — Level 1',{size:14,anchor:'start',fill:g.p.cyan,weight:700}));
   g.b.push(g.rect(40,240,140,52,{rx:2,fill:g.p.paper,stroke:g.p.line,sw:1.6}));
@@ -7106,7 +7813,7 @@ DIAGRAMS.x_dfd1=function(){
 
 /* --- annotated schema diagram --- */
 DIAGRAMS.x_schema=function(){
-  const g=new GB(1120,600,'dark');
+  const g=new GB(1120,600,S.prefs.theme||'dark');
   xTableCard(g,60,110,300,'members',[
     {n:'member_id',t:'INT',tag:'PK'},{n:'name',t:'VARCHAR(100)',tag:''},{n:'email',t:'VARCHAR(150)',tag:'UQ'}]);
   xTableCard(g,760,110,300,'books',[
@@ -7337,7 +8044,9 @@ function msEdgeGeom(e){
     mx:(pa.x+pb.x)/2, my:(pa.y+pb.y)/2};
 }
 
-const MS_PAL={ink:'#DFF3F5',line:'#4E7B8F',muted:'#8FB3BF',green:'#39F5A5',cyan:'#42D9F5',blue:'#7AA7F7',warn:'#FFC857',red:'#FF6B7A',paper:'rgba(12,22,34,.92)',halo:'#0C1622'};
+const MS_PAL_DARK={ink:'#F3F3F3',line:'#737373',muted:'#A3A3A3',green:'#E58A2B',cyan:'#D97706',blue:'#A3A3A3',warn:'#F59E0B',red:'#EF4444',paper:'#1B1B1B',halo:'#121212',bg:'#121212'};
+const MS_PAL_LIGHT={ink:'#1C1917',line:'#57534E',muted:'#78716C',green:'#C2660A',cyan:'#D97706',blue:'#57534E',warn:'#B45309',red:'#DC2626',paper:'#FAF6EE',halo:'#EDE3D3',bg:'#EDE3D3'};
+const MS_PAL=new Proxy({},{get(_,k){return (S&&S.prefs&&S.prefs.theme==='light'?MS_PAL_LIGHT:MS_PAL_DARK)[k];}});
 function msText(x,y,str,o){
   o=o||{}; const size=o.size||13;
   const lines=String(str).split('\n');
@@ -7434,7 +8143,7 @@ function msSVG(){
       <marker id="ahC-ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${MS_PAL.cyan}"/></marker>
       <pattern id="grid-ms" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="rgba(120,170,200,.16)"/></pattern>
     </defs>
-    <rect x="0" y="0" width="${MS_W}" height="${MS_H}" fill="#0C1622"/>
+    <rect x="0" y="0" width="${MS_W}" height="${MS_H}" fill="${MS_PAL.bg}"/>
     <rect x="0" y="0" width="${MS_W}" height="${MS_H}" fill="url(#grid-ms)"/>
     <g id="msEdges">${msEdgesSVG()}</g>
     <g id="msNodes">${nodesHtml}</g>
@@ -7621,7 +8330,7 @@ function msExportPNG(){
     const img=new Image();
     img.onload=()=>{
       const cv=document.createElement('canvas'); cv.width=MS_W*2; cv.height=MS_H*2;
-      const cx=cv.getContext('2d'); cx.fillStyle='#0C1622'; cx.fillRect(0,0,cv.width,cv.height);
+      const cx=cv.getContext('2d'); cx.fillStyle=MS_PAL.bg; cx.fillRect(0,0,cv.width,cv.height);
       cx.drawImage(img,0,0,cv.width,cv.height);
       cv.toBlob(b=>{ if(b){ msDownload('nexus-'+MS.tab+'.png',b); toast(msL('تم تصدير PNG','PNG exported'),'ok'); } },'image/png');
     };
