@@ -351,6 +351,11 @@ table.edu tr:nth-child(even) td{background:rgba(66,217,245,.04)}
 .studio-wrap{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start}
 .studio-canvas{background:#0C1622; border:1px solid var(--line2); border-radius:14px; overflow:hidden; position:relative}
 .studio-canvas svg{touch-action:none}
+.solmodal{position:fixed; inset:0; background:rgba(4,8,14,.85); z-index:300; display:none; align-items:center; justify-content:center; padding:16px}
+.solmodal.open{display:flex}
+.solmodal .solbox{background:var(--panel-solid,#101D2B); border:1px solid var(--line2); border-radius:16px; width:min(1120px,97vw); max-height:94vh; display:flex; flex-direction:column}
+.solmodal .solbody{overflow:auto; padding:14px}
+.solmodal .solbody svg{height:auto}
 @media (max-width:760px){ .studio-tools{flex-wrap:wrap} .pal{flex-wrap:wrap} }
 .studio-canvas svg{display:block; width:100%; height:auto; touch-action:none}
 .studio-canvas svg .nd{cursor:grab}
@@ -2489,7 +2494,7 @@ DIAGRAMS.d_uc_library=function(){
       {from:'mem',to:'uc1',type:'assoc'},{from:'mem',to:'uc2',type:'assoc'},
       {from:'mem',to:'uc3',type:'assoc'},{from:'mem',to:'uc4',type:'assoc'},
       {from:'lib',to:'uc5',type:'assoc'},{from:'lib',to:'uc6',type:'assoc'},
-      {from:'uc2',to:'uc8',type:'include'},{from:'uc3',to:'uc7',type:'extend'}
+      {from:'uc2',to:'uc8',type:'include'},{from:'uc7',to:'uc3',type:'extend'}
     ]
   },'usecase');
 };
@@ -5552,11 +5557,11 @@ const KIND_CFG={
   dfd:{edgeTypes:[{id:'flow',t:'تدفق بيانات Data Flow'}],flowLabel:true,card:false}
 };
 const PALETTE_LABEL={
-  actor:['Actor — فاعل','usecase',['Use Case — حالة استخدام']],boundary:['Boundary — حدود النظام','entity',['Entity — كيان']],
-  process:['Process — عملية','store',['Data Store — مخزن D']],ext:['External — كيان خارجي'],
-  action:['Action — إجراء'],decision:['Decision — قرار'],merge:['Merge — دمج'],start:['Start — بداية'],end:['End — نهاية'],fork:['Fork/Join — توازٍ']
+  actor:'Actor — فاعل', usecase:'Use Case — حالة استخدام', boundary:'Boundary — حدود النظام', entity:'Entity — كيان',
+  process:'Process — عملية', store:'Data Store — مخزن بيانات', ext:'External — كيان خارجي',
+  action:'Action — إجراء', decision:'Decision — قرار', merge:'Merge — دمج', start:'Start — بداية', end:'End — نهاية', fork:'Fork/Join — توازٍ'
 };
-function palName(t){const p=PALETTE_LABEL[t];return p?(Array.isArray(p)?p[0]:p):t;}
+function palName(t){return PALETTE_LABEL[t]||t;}
 function nrm(s){return normTxt(s);}
 
 /* ---- exercise definitions ---- */
@@ -5588,7 +5593,7 @@ E.push({
       {f:0,t:2},{f:0,t:3},{f:0,t:4},{f:0,t:5},
       {f:1,t:6},{f:1,t:7},
       {f:3,t:8,type:'include'},
-      {f:4,t:9,type:'extend'}
+      {f:9,t:4,type:'extend'}
     ]},
   solution:{w:900,h:560,nodes:[
     {id:'bd',type:'boundary',x:470,y:265,label:'Online Library System',meta:{w:560,h:430}},
@@ -5605,7 +5610,7 @@ E.push({
   ],edges:[
     {from:'a1',to:'u1',type:'assoc'},{from:'a1',to:'u2',type:'assoc'},{from:'a1',to:'u3',type:'assoc'},{from:'a1',to:'u4',type:'assoc'},
     {from:'a2',to:'u5',type:'assoc'},{from:'a2',to:'u6',type:'assoc'},
-    {from:'u2',to:'u8',type:'include'},{from:'u3',to:'u7',type:'extend'}
+    {from:'u2',to:'u8',type:'include'},{from:'u7',to:'u3',type:'extend'}
   ]}
 });
 /* ---- 2. ERD: Online Library ---- */
@@ -5926,10 +5931,17 @@ function newEditorState(ex){
 }
 function addNode(st,ex,type,x,y){
   if(st.__hooks)st.__hooks.push();
-  const n={id:'n'+(++st.seq),type,x,y,label:defaultLabel(type,ex.kind),meta:type==='entity'?{attrs:[]}:{}};
+  const n={id:'n'+(++st.seq),type,x,y,label:defaultLabel(type,ex.kind,st),meta:type==='entity'?{attrs:[]}:{}};
   measureNode(n,ex.kind); st.nodes.push(n); st.sel={type:'node',id:n.id};
 }
-function defaultLabel(type,kind){
+function defaultLabel(type,kind,st){
+  if(st&&(type==='process'||type==='store')){
+    const used=new Set(st.nodes.filter(n=>n.type===type).map(n=>{
+      const m=String(n.label||'').match(type==='process'?/^(\d+)\.0/:/^D(\d+)/); return m?+m[1]:0;
+    }));
+    let i=1; while(used.has(i))i++;
+    return type==='process'?(i+'.0 Process'):('D'+i+' | Store');
+  }
   const d={actor:'Actor',usecase:'Use Case',entity:'Entity',process:'1.0 Process',store:'D1 | Store',ext:'External',
     action:'Action',decision:'Valid?',merge:'Merge',fork:'Fork',start:'',end:''};
   return d[type]||type;
@@ -6043,9 +6055,23 @@ function drawEditor(ex,st){
 }
 
 /* ---- validation ---- */
-function cardSide(v){v=String(v||'').toLowerCase();return (v==='1'||v==='0..1')?'one':'many';}
+function cardSide(v){v=String(v||'').trim().toLowerCase();return (v==='1'||v==='0..1')?'one':'many';}
+function cardExact(v){ /* strict: mandatory vs optional are NOT interchangeable (report item 14) */
+  v=String(v||'').trim().toLowerCase();
+  if(v==='1')return 'one!';
+  if(v==='0..1')return 'one?';
+  if(v==='1..*')return 'many!';
+  if(v==='0..*'||v==='n'||v==='*')return 'many?';
+  return v;
+}
+function cardMatch(want,got){ /* want: 'one' = exactly 1, 'many' = 1..* or N — optional forms (0..1 / 0..*) do NOT pass */
+  const g=cardExact(got);
+  if(want==='one')return g==='one!';
+  if(want==='many')return g==='many!'||String(got).trim().toLowerCase()==='n';
+  return false;
+}
 function checkGraph(ex,st){
-  const rep={missingNodes:[],extraNodes:[],badPlace:[],okEdges:0,missingEdges:[],extraEdges:0};
+  const rep={missingNodes:[],extraNodes:[],badPlace:[],okEdges:0,missingEdges:[],extraEdges:0,defaultNamed:[]};
   const placed=st.nodes.filter(n=>!String(n.id).startsWith('f'));
   const used=new Set();
   const matchOf=[];
@@ -6072,6 +6098,7 @@ function checkGraph(ex,st){
     else{matchOf[i]=null;rep.missingNodes.push(en.labels[0]);}
   });
   placed.forEach(p=>{if(!used.has(p.id))rep.extraNodes.push(p.label||p.type);});
+  placed.forEach(p=>{const lab=nrm(p.label); if(!lab||/^(actor|use case|entity|external|action)$/.test(lab)||/^\d+\.0 process$/.test(lab)||/^d\d+ \| store$/.test(lab))rep.defaultNamed.push(p.label||p.type);});
   // placement rules (usecase kinds with boundary)
   if(ex.kind==='usecase'&&bdNode){
     const bx=bdNode.x,by=bdNode.y,bw=bdNode._w/2,bh=bdNode._h/2;
@@ -6092,11 +6119,15 @@ function checkGraph(ex,st){
       const a=st.nodes.find(n=>n.id===pe.from),b=st.nodes.find(n=>n.id===pe.to);
       if(!a||!b)return false;
       const dir1=a.id===f.id&&b.id===t.id, dir2=a.id===t.id&&b.id===f.id;
-      if(!dir1&&!dir2)return false;
+      /* direction is mandatory for typed edges (include/extend/generalize) and for flow kinds (dfd/activity);
+         plain associations and ERD relations are undirected lines (report item 12) */
+      const directional=!!ee.type||ex.kind==='dfd'||ex.kind==='activity';
+      if(directional?!dir1:(!dir1&&!dir2))return false;
       if(ee.type&&(pe.type!==ee.type))return false;
-      if(ee.c){const cs=[cardSide(pe.c1),cardSide(pe.c2)];
-        const want=ee.c.map(x=>x==='many'?'many':'one');
-        const okc=(cs[0]===want[0]&&cs[1]===want[1])||(cs[0]===want[1]&&cs[1]===want[0]);
+      if(ee.c){ /* each cardinality side is checked against the entity on ITS side of the line (item 14) */
+        const want=[ee.c[0]==='many'?'many':'one', ee.c[1]==='many'?'many':'one'];
+        const okc=dir1 ? (cardMatch(want[0],pe.c1)&&cardMatch(want[1],pe.c2))
+                       : (cardMatch(want[0],pe.c2)&&cardMatch(want[1],pe.c1));
         if(!okc)return false;}
       if(ee.labels){
         const lab=nrm(pe.label||'');
@@ -6515,7 +6546,14 @@ function mountGraphExercise(ex){
       <div><div class="inspector" id="stInspector"></div>
       <div class="hintbox" id="stHintBox" style="display:none"></div>
       <div id="stReport"></div>
-      <div id="stSolBox" style="display:none;margin-top:12px" class="card"><b style="color:var(--cyan)">الحل النموذجي — Model solution</b><div class="diag" style="background:transparent;border:none" id="stSolSvg"></div></div></div>
+      <div id="stSolBox" class="solmodal"><div class="solbox">
+        <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line2)">
+          <b style="color:var(--cyan);flex:1">الحل النموذجي — Model solution</b>
+          <button class="toolbtn" id="stSolOut">−</button><span class="small muted" id="stSolLbl" style="min-width:44px;text-align:center">100%</span><button class="toolbtn" id="stSolIn">+</button>
+          <button class="toolbtn" id="stSolClose">✕ إغلاق</button>
+        </div>
+        <div class="solbody" id="stSolBody"><div id="stSolSvg"></div></div>
+      </div></div></div>
     </div>`;
   renderTools();redraw();renderInspector();
   $('#stUndo').onclick=undo;
@@ -6540,11 +6578,17 @@ function mountGraphExercise(ex){
     const box=$('#stHintBox');box.style.display='block';
     box.innerHTML=ex.hints.slice(0,st.hintIdx).map((h,i)=>`<div class="ht">${IC.bulb} تلميح ${i+1}</div>${esc(h)}`).join('');
   };
+  let solScale=1;
+  const solApply=()=>{const s=$('#stSolSvg svg'); if(s){s.style.width=(920*solScale)+'px'; s.style.maxWidth='none';} const l=$('#stSolLbl'); if(l)l.textContent=Math.round(solScale*100)+'%';};
   $('#stSol').onclick=()=>{
     const box=$('#stSolBox');
-    if(box.style.display==='none'){box.style.display='block';$('#stSolSvg').innerHTML=renderGraph(ex.solution,ex.kind,{pal:'dark'});}
-    else box.style.display='none';
+    if(!box.classList.contains('open')){box.classList.add('open'); $('#stSolSvg').innerHTML=renderGraph(ex.solution,ex.kind,{pal:'dark'}); solScale=1; solApply();}
+    else box.classList.remove('open');
   };
+  $('#stSolClose').onclick=()=>$('#stSolBox').classList.remove('open');
+  $('#stSolBox').addEventListener('click',e=>{if(e.target.id==='stSolBox')e.target.classList.remove('open');});
+  $('#stSolIn').onclick=()=>{solScale=Math.min(3,solScale*1.25); solApply();};
+  $('#stSolOut').onclick=()=>{solScale=Math.max(0.5,solScale*0.8); solApply();};
   $('#stReset').onclick=()=>confirmModal('إعادة التمرين؟','سيُمسح كل ما رسمته في هذا التمرين.','نعم، أعد',true,()=>{try{localStorage.removeItem(DKEY);}catch(e){} document.removeEventListener('keydown',keyH);mountGraphExercise(ex);});
   $('#stCheck').onclick=()=>{
     const {score,rep}=checkGraph(ex,st);
@@ -6556,6 +6600,7 @@ function mountGraphExercise(ex){
       ${rep.badPlace.length?`<div class="small" style="color:var(--warn)">${rep.badPlace.map(esc).join(' • ')}</div>`:''}
       ${rep.missingEdges.length?`<ul class="small mt-s">${rep.missingEdges.map(x=>`<li class="no-ic">✗ ${esc(x)}</li>`).join('')}</ul>`:''}
       ${rep.extraEdges?`<div class="small">علاقات زائدة: ${rep.extraEdges}</div>`:''}
+      ${rep.defaultNamed.length?`<div class="small" style="color:var(--warn)">⚠ تنبيه: عناصر ما زالت بأسمائها الافتراضية (${rep.defaultNamed.map(esc).join('، ')}) — التسمية الصحيحة جزء من الدرجة، سمِّ كل عنصر باسمه الحقيقي في التمرين.</div>`:''}
       <div class="small mt-s muted">الدرجة = 50% عناصر + 50% علاقات${ex.kind==='usecase'?' + مواضع صحيحة داخل/خارج الحدود':''}.</div>
     </div>`;
     completeStudio(ex.id,ex.title.ar,score);
