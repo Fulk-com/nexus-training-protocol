@@ -350,6 +350,8 @@ table.edu tr:nth-child(even) td{background:rgba(66,217,245,.04)}
 /* ============ STUDIO ============ */
 .studio-wrap{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start}
 .studio-canvas{background:#0C1622; border:1px solid var(--line2); border-radius:14px; overflow:hidden; position:relative}
+.studio-canvas svg{touch-action:none}
+@media (max-width:760px){ .studio-tools{flex-wrap:wrap} .pal{flex-wrap:wrap} }
 .studio-canvas svg{display:block; width:100%; height:auto; touch-action:none}
 .studio-canvas svg .nd{cursor:grab}
 .studio-canvas svg .nd.drag{cursor:grabbing}
@@ -5923,6 +5925,7 @@ function newEditorState(ex){
   return st;
 }
 function addNode(st,ex,type,x,y){
+  if(st.__hooks)st.__hooks.push();
   const n={id:'n'+(++st.seq),type,x,y,label:defaultLabel(type,ex.kind),meta:type==='entity'?{attrs:[]}:{}};
   measureNode(n,ex.kind); st.nodes.push(n); st.sel={type:'node',id:n.id};
 }
@@ -5933,6 +5936,7 @@ function defaultLabel(type,kind){
 }
 function delSelected(st,ex){
   if(!st.sel)return;
+  if(st.__hooks)st.__hooks.push();
   if(st.sel.type==='node'){
     st.nodes=st.nodes.filter(n=>n.id!==st.sel.id);
     st.edges=st.edges.filter(e=>e.from!==st.sel.id&&e.to!==st.sel.id);
@@ -5942,10 +5946,27 @@ function delSelected(st,ex){
   st.sel=null;
 }
 function addEdge(st,fromId,toId){
-  if(fromId===toId)return;
-  const cfg=KIND_CFG[studioKindOf(st)];
+  if(fromId===toId)return false;
+  const a=st.nodes.find(n=>n.id===fromId), b=st.nodes.find(n=>n.id===toId);
+  if(!a||!b)return false;
+  const kind=studioKindOf(st);
+  const deny=msg=>{ if(typeof toast==='function')toast(msg,'err'); return false; };
+  if(a.type==='boundary'||b.type==='boundary')return deny('حدود النظام ليست عنصرًا قابلًا للتوصيل — وصّل العناصر نفسها لا الحدود.');
+  if(st.edges.some(e=>(e.from===fromId&&e.to===toId)||(e.from===toId&&e.to===fromId)))
+    return deny('هذه العلاقة موجودة بالفعل — لا يمكن تكرار نفس التوصيلة.');
+  if(kind==='usecase'&&a.type==='actor'&&b.type==='actor')return deny('لا توجد علاقة مباشرة بين فاعل وفاعل في Use Case.');
+  if(kind==='dfd'){
+    const bad=(x,y)=>(x==='ext'&&y==='ext')||(x==='store'&&y==='store')||(x==='ext'&&y==='store')||(x==='store'&&y==='ext');
+    if(bad(a.type,b.type))return deny('توصيلة غير قانونية في DFD: الكيان الخارجي والمخزن لا يتصلان ببعضهما ولا بمثيلهما مباشرة — مرّر عبر عملية.');
+  }
+  if(kind==='erd'&&(a.type!=='entity'||b.type!=='entity'))return deny('في ERD: العلاقات تكون بين الكيانات فقط.');
+  if(kind==='activity'&&(a.type==='start'&&b.type==='start'))return deny('لا يمكن توصيل عقدة بداية بعقدة بداية.');
+  if(st.__hooks)st.__hooks.push();
+  const cfg=KIND_CFG[kind];
   const e={id:'e'+(++st.seq),from:fromId,to:toId,type:cfg.edgeTypes[0].id,label:'',c1:'1',c2:'N'};
   st.edges.push(e); st.sel={type:'edge',id:e.id};
+  if(st.__hooks)st.__hooks.save();
+  return true;
 }
 function studioKindOf(st){return st.__kind;}
 
@@ -6333,6 +6354,32 @@ function mountSeqExercise(ex){
 function mountGraphExercise(ex){
   const st=newEditorState(ex); st.__kind=ex.kind;
   const cfg=KIND_CFG[ex.kind];
+  /* --- group2: view (zoom/pan), undo history, autosave draft --- */
+  st.view={k:1,x:0,y:0};
+  st.hist=[]; st.future=[];
+  const DKEY='nexus_studio_draft_'+ex.id;
+  const snap=()=>JSON.stringify({nodes:st.nodes,edges:st.edges,seq:st.seq});
+  const pushHist=()=>{const s=snap(); if(st.hist[st.hist.length-1]===s)return; st.hist.push(s); if(st.hist.length>30)st.hist.shift(); st.future=[];};
+  let saveT=null;
+  const saveDraft=()=>{clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(DKEY,snap()); const el=$('#stSaveState'); if(el)el.textContent='💾 محفوظ تلقائيًا — رسمك لن يضيع عند الخروج';}catch(e){}},250);};
+  st.__hooks={push:pushHist,save:saveDraft};
+  const restore=s=>{try{const d=JSON.parse(s); st.nodes=d.nodes||[]; st.edges=d.edges||[]; st.seq=d.seq||0; st.nodes.forEach(n=>measureNode(n,ex.kind)); st.sel=null; st.connectFirst=null;}catch(e){}};
+  try{const raw=localStorage.getItem(DKEY); if(raw){const d=JSON.parse(raw); if(d&&(d.nodes||[]).some(n=>!String(n.id).startsWith('f'))){restore(raw); setTimeout(()=>{if(typeof toast==='function')toast('تمت استعادة رسمك المحفوظ لهذا التمرين','info');},500);}}}catch(e){}
+  if(window.innerWidth<=760){st.view.k=1.8; st.view.x=200; st.view.y=105;}
+  function undo(){if(!st.hist.length)return; st.future.push(snap()); restore(st.hist.pop()); redraw(); renderInspector(); saveDraft();}
+  function redo(){if(!st.future.length)return; st.hist.push(snap()); restore(st.future.pop()); redraw(); renderInspector(); saveDraft();}
+  function zoomAt(k,fx,fy){k=Math.min(4,Math.max(0.45,k)); const px=st.view.x+fx*(920/st.view.k), py=st.view.y+fy*(580/st.view.k); st.view.k=k; st.view.x=px-fx*(920/k); st.view.y=py-fy*(580/k); redraw();}
+  function resetView(){st.view={k:1,x:0,y:0}; redraw();}
+  function exportSVG(){
+    const str=drawEditor(ex,st).replace('<svg ','<svg width="920" height="580" ').replace(/(<svg[^>]*>)/,'$1<rect x="-100" y="-100" width="1200" height="800" fill="#0C1622"/>');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([str],{type:'image/svg+xml'})); a.download=ex.id+'.svg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }
+  function exportPNG(){
+    const str=drawEditor(ex,st).replace('<svg ','<svg width="920" height="580" ').replace(/(<svg[^>]*>)/,'$1<rect x="-100" y="-100" width="1200" height="800" fill="#0C1622"/>');
+    const img=new Image();
+    img.onload=()=>{const c=document.createElement('canvas'); c.width=1840; c.height=1160; const cx2=c.getContext('2d'); cx2.fillStyle='#0C1622'; cx2.fillRect(0,0,1840,1160); cx2.drawImage(img,0,0,1840,1160); c.toBlob(b=>{const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=ex.id+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);});};
+    img.src=URL.createObjectURL(new Blob([str],{type:'image/svg+xml'}));
+  }
   function renderTools(){
     $('#stPalette').innerHTML=ex.palette.map(t=>`<button class="pi ${st.mode==='place'&&st.placeType===t?'armed':''}" data-type="${t}">${IC.plus} ${palName(t)}</button>`).join('')
       +`<button class="pi ${st.mode==='connect'?'armed':''}" id="stConnect">${IC.map} اتصال Connect</button>`;
@@ -6345,20 +6392,36 @@ function mountGraphExercise(ex){
     const inner=full.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
     if(!svg){
       svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('viewBox','0 0 920 580');
       $('#stCanvas').appendChild(svg);
       bindCanvas(svg);
     }
+    svg.setAttribute('viewBox',`${st.view.x} ${st.view.y} ${920/st.view.k} ${580/st.view.k}`);
+    const zl=$('#stZoomLbl'); if(zl)zl.textContent=Math.round(st.view.k*100)+'%';
     svg.innerHTML=inner;
   }
   function svgPt(svg,e){
     const r=svg.getBoundingClientRect();
-    return {x:(e.clientX-r.left)*920/r.width, y:(e.clientY-r.top)*580/r.height};
+    return {x:st.view.x+(e.clientX-r.left)*(920/st.view.k)/r.width, y:st.view.y+(e.clientY-r.top)*(580/st.view.k)/r.height};
   }
-  let drag=null;
+  let drag=null, pan=null;
   function bindCanvas(svg){
+    const ptrs=new Map(); let pinchD=0;
+    svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(ptrs.size===2){const ps=[...ptrs.values()]; pinchD=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y); drag=null; pan=null;}});
+    svg.addEventListener('pointermove',e=>{
+      if(!ptrs.has(e.pointerId))return; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(ptrs.size===2&&pinchD>0){const ps=[...ptrs.values()]; const d=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);
+        if(d>0){const r=svg.getBoundingClientRect(); zoomAt(st.view.k*(d/pinchD),((ps[0].x+ps[1].x)/2-r.left)/r.width,((ps[0].y+ps[1].y)/2-r.top)/r.height); pinchD=d;}}
+    });
+    const ptrUp=e=>{ptrs.delete(e.pointerId); if(ptrs.size<2)pinchD=0;};
+    svg.addEventListener('pointerup',ptrUp); svg.addEventListener('pointercancel',ptrUp);
+    svg.addEventListener('wheel',e=>{
+      if(e.ctrlKey||e.metaKey){e.preventDefault(); const r=svg.getBoundingClientRect(); zoomAt(st.view.k*(e.deltaY<0?1.12:0.89),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);}
+    },{passive:false});
     svg.addEventListener('pointerdown',e=>{
-      const nd=e.target.closest('.nd');
+      if(ptrs.size>=2)return;
+      let nd=e.target.closest('.nd');
+      if(nd){const nn=st.nodes.find(n=>n.id===nd.dataset.id); if(nn&&nn.type==='boundary')nd=null;}
       if(nd){
         const id=nd.dataset.id, node=st.nodes.find(n=>n.id===id);
         if(!node)return;
@@ -6368,6 +6431,7 @@ function mountGraphExercise(ex){
           redraw();renderInspector();return;
         }
         if(nd.dataset.fixed){st.sel=null;redraw();renderInspector();return;}
+        pushHist();
         st.sel={type:'node',id};
         const p=svgPt(svg,e);
         drag={id,dx:node.x-p.x,dy:node.y-p.y};
@@ -6376,16 +6440,18 @@ function mountGraphExercise(ex){
       }
       const hit=e.target.closest('.hit');
       if(hit){st.sel={type:'edge',id:hit.dataset.eid};redraw();renderInspector();return;}
-      if(st.mode==='place'){const p=svgPt(svg,e);addNode(st,ex,st.placeType,clamp(p.x,40,880),clamp(p.y,40,540));renderTools();redraw();renderInspector();return;}
+      if(st.mode==='place'){const p=svgPt(svg,e);addNode(st,ex,st.placeType,clamp(p.x,40,880),clamp(p.y,40,540));renderTools();redraw();renderInspector();saveDraft();return;}
+      if(st.mode==='select'){pan={sx:e.clientX,sy:e.clientY,vx:st.view.x,vy:st.view.y};}
     });
     document.addEventListener('pointermove',e=>{
+      if(pan){const r=svg.getBoundingClientRect(); st.view.x=pan.vx-(e.clientX-pan.sx)*(920/st.view.k)/r.width; st.view.y=pan.vy-(e.clientY-pan.sy)*(580/st.view.k)/r.height; redraw(); return;}
       if(!drag)return;
       const node=st.nodes.find(n=>n.id===drag.id);if(!node)return;
       const p=svgPt(svg,e);
       node.x=clamp(p.x+drag.dx,30,890);node.y=clamp(p.y+drag.dy,26,556);
       redraw();
     });
-    document.addEventListener('pointerup',()=>{drag=null;});
+    document.addEventListener('pointerup',()=>{if(drag)saveDraft(); drag=null; pan=null;});
     svg.addEventListener('dblclick',e=>{
       const nd=e.target.closest('.nd');
       if(nd&&!nd.dataset.fixed){st.sel={type:'node',id:nd.dataset.id};renderInspector();const inp=$('#insLabel');if(inp){inp.focus();inp.select();}}
@@ -6405,10 +6471,11 @@ function mountGraphExercise(ex){
         <div class="fld"><label>الاسم / Label</label><input type="text" id="insLabel" value="${esc(n.label)}"></div>
         ${n.type==='entity'?`<div class="fld"><label>الخصائص — سطر لكل خاصية، * قبل PK، و(FK) للمفاتيح الخارجية</label><textarea id="insAttrs">${esc((n.meta.attrs||[]).join('\n'))}</textarea></div>`:''}
         <div class="studio-tools"><button class="toolbtn danger" id="insDel">${IC.trash} حذف</button></div>`;
-      $('#insLabel').oninput=e=>{n.label=e.target.value;redraw();};
+      $('#insLabel').oninput=e=>{n.label=e.target.value;redraw();saveDraft();};
+      $('#insLabel').addEventListener('focus',()=>pushHist());
       const ta=$('#insAttrs');
-      if(ta)ta.oninput=e=>{n.meta.attrs=e.target.value.split('\n').map(s=>s.trim()).filter(Boolean);redraw();};
-      $('#insDel').onclick=()=>{delSelected(st,ex);renderInspector();redraw();};
+      if(ta){ta.oninput=e=>{n.meta.attrs=e.target.value.split('\n').map(s=>s.trim()).filter(Boolean);redraw();saveDraft();}; ta.addEventListener('focus',()=>pushHist());}
+      $('#insDel').onclick=()=>{delSelected(st,ex);renderInspector();redraw();saveDraft();};
     }else{
       const e=st.edges.find(x=>x.id===st.sel.id);if(!e){box.innerHTML='';return;}
       box.innerHTML=`<b style="color:var(--cyan)">علاقة / Edge</b>
@@ -6417,11 +6484,11 @@ function mountGraphExercise(ex){
         ${cfg.card?`<div class="fld"><label>الكارديناليتي — من</label><select id="insC1">${['1','0..1','N','0..*','1..*'].map(v=>`<option ${e.c1===v?'selected':''}>${v}</option>`).join('')}</select>
         <label style="margin-top:8px">الكارديناليتي — إلى</label><select id="insC2">${['1','0..1','N','0..*','1..*'].map(v=>`<option ${e.c2===v?'selected':''}>${v}</option>`).join('')}</select></div>`:''}
         <div class="studio-tools"><button class="toolbtn danger" id="insDel">${IC.trash} حذف</button></div>`;
-      $('#insType').onchange=ev=>{e.type=ev.target.value;redraw();};
-      const el=$('#insELabel');if(el)el.oninput=ev=>{e.label=ev.target.value;redraw();};
-      const c1=$('#insC1');if(c1)c1.onchange=ev=>{e.c1=ev.target.value;redraw();};
-      const c2=$('#insC2');if(c2)c2.onchange=ev=>{e.c2=ev.target.value;redraw();};
-      $('#insDel').onclick=()=>{delSelected(st,ex);renderInspector();redraw();};
+      $('#insType').onchange=ev=>{pushHist();e.type=ev.target.value;redraw();saveDraft();};
+      const el=$('#insELabel');if(el){el.oninput=ev=>{e.label=ev.target.value;redraw();saveDraft();}; el.addEventListener('focus',()=>pushHist());}
+      const c1=$('#insC1');if(c1)c1.onchange=ev=>{pushHist();e.c1=ev.target.value;redraw();saveDraft();};
+      const c2=$('#insC2');if(c2)c2.onchange=ev=>{pushHist();e.c2=ev.target.value;redraw();saveDraft();};
+      $('#insDel').onclick=()=>{delSelected(st,ex);renderInspector();redraw();saveDraft();};
     }
   }
   $('#content').innerHTML=`
@@ -6432,7 +6499,16 @@ function mountGraphExercise(ex){
       <button class="toolbtn" id="stHint">${IC.bulb} تلميح</button>
       <button class="toolbtn" id="stSol">${IC.eye} عرض الحل الصحيح</button>
       <button class="toolbtn" id="stReset">${IC.reset} إعادة التمرين</button>
+      <button class="toolbtn" id="stUndo">↩ تراجع</button>
+      <button class="toolbtn" id="stRedo">↪ إعادة</button>
+      <button class="toolbtn" id="stZoomOut" title="تصغير">−</button>
+      <span class="small muted" id="stZoomLbl" style="min-width:46px;text-align:center">100%</span>
+      <button class="toolbtn" id="stZoomIn" title="تكبير">+</button>
+      <button class="toolbtn" id="stFit">Fit ⤢ ملاءمة</button>
+      <button class="toolbtn" id="stExpSvg">تصدير SVG</button>
+      <button class="toolbtn" id="stExpPng">تصدير PNG</button>
       <button class="btn primary sm" id="stCheck">${IC.check} تحقق من الحل</button>
+      <span class="small muted" id="stSaveState"></span>
     </div>
     <div class="studio-wrap">
       <div class="studio-canvas" id="stCanvas"></div>
@@ -6442,9 +6518,19 @@ function mountGraphExercise(ex){
       <div id="stSolBox" style="display:none;margin-top:12px" class="card"><b style="color:var(--cyan)">الحل النموذجي — Model solution</b><div class="diag" style="background:transparent;border:none" id="stSolSvg"></div></div></div>
     </div>`;
   renderTools();redraw();renderInspector();
+  $('#stUndo').onclick=undo;
+  $('#stRedo').onclick=redo;
+  $('#stZoomIn').onclick=()=>zoomAt(st.view.k*1.25,0.5,0.5);
+  $('#stZoomOut').onclick=()=>zoomAt(st.view.k*0.8,0.5,0.5);
+  $('#stFit').onclick=resetView;
+  $('#stExpSvg').onclick=exportSVG;
+  $('#stExpPng').onclick=exportPNG;
   const keyH=ev=>{
+    const typing=document.activeElement&&(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='TEXTAREA'||document.activeElement.tagName==='SELECT');
+    if((ev.ctrlKey||ev.metaKey)&&!typing&&(ev.key==='z'||ev.key==='Z')){ev.preventDefault(); if(ev.shiftKey)redo(); else undo(); return;}
+    if((ev.ctrlKey||ev.metaKey)&&!typing&&(ev.key==='y'||ev.key==='Y')){ev.preventDefault(); redo(); return;}
     if(ev.key==='Delete'&&st.sel&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){
-      delSelected(st,ex);renderInspector();redraw();
+      delSelected(st,ex);renderInspector();redraw();saveDraft();
     }
     if(ev.key==='Escape'){st.mode='select';st.placeType=null;st.connectFirst=null;renderTools();redraw();}
   };
@@ -6459,7 +6545,7 @@ function mountGraphExercise(ex){
     if(box.style.display==='none'){box.style.display='block';$('#stSolSvg').innerHTML=renderGraph(ex.solution,ex.kind,{pal:'dark'});}
     else box.style.display='none';
   };
-  $('#stReset').onclick=()=>confirmModal('إعادة التمرين؟','سيُمسح كل ما رسمته في هذا التمرين.','نعم، أعد',true,()=>{document.removeEventListener('keydown',keyH);mountGraphExercise(ex);});
+  $('#stReset').onclick=()=>confirmModal('إعادة التمرين؟','سيُمسح كل ما رسمته في هذا التمرين.','نعم، أعد',true,()=>{try{localStorage.removeItem(DKEY);}catch(e){} document.removeEventListener('keydown',keyH);mountGraphExercise(ex);});
   $('#stCheck').onclick=()=>{
     const {score,rep}=checkGraph(ex,st);
     const pass=score>=80;
