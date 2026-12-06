@@ -40,7 +40,10 @@ a{color:var(--cyan); text-decoration:none}
 button{font-family:inherit; cursor:pointer}
 input,textarea,select{font-family:inherit; font-size:1rem}
 :focus-visible{outline:2px solid var(--cyan); outline-offset:2px; border-radius:4px}
-img,svg,canvas,video{max-width:100%; height:auto}
+img,canvas,video{max-width:100%; height:auto}
+svg{max-width:100%; height:auto; direction:ltr}
+svg text{unicode-bidi:isolate}
+svg.ic{width:1.05em; height:1.05em; flex:0 0 auto; vertical-align:-.18em}
 
 /* ============ BACKGROUND FX ============ */
 #bgfx{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
@@ -282,9 +285,10 @@ table.edu tr:nth-child(even) td{background:rgba(66,217,245,.04)}
 /* ============ QUIZ ============ */
 .quiz{background:#101D2B; color:#DFF3F5; border-radius:16px; margin:26px clamp(18px,3.5vw,36px); border:1px solid rgba(66,217,245,.25); overflow:hidden}
 .quiz .qhead{padding:16px clamp(16px,3vw,26px) 12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.qhead{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
 .quiz .qhead .t{font-weight:800; letter-spacing:.14em; font-size:.72rem; color:var(--green); font-family:var(--font-en)}
 .quiz .qhead .sub{font-size:.8rem; color:var(--tx2)}
-.quiz .qhead .sp{flex:1}
+.quiz .qhead .sp{flex:1; min-width:14px}
 .qdots{display:flex; gap:5px; flex-wrap:wrap}
 .qdots i{width:9px;height:9px;border-radius:99px;background:rgba(66,217,245,.2); display:block}
 .qdots i.cur{background:var(--cyan); box-shadow:0 0 8px rgba(66,217,245,.6)}
@@ -1510,7 +1514,7 @@ a.nextmission .nm-arrow{ margin-inline-start:auto; color:var(--orange-bright); d
 <div id="welcome">
   <div class="wgrid"></div>
   <div class="win">
-    <div class="sig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 8v8M8 10.5v3M16 10.5v3"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></div>
+    <div class="sig"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 8v8M8 10.5v3M16 10.5v3"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></div>
     <h1>NEXUS</h1>
     <div class="boot">SYSTEM DEVELOPMENT TRAINING PROTOCOL</div>
     <div class="quote">“An unknown system awaits your understanding.”</div>
@@ -1519,13 +1523,13 @@ a.nextmission .nm-arrow{ margin-inline-start:auto; color:var(--orange-bright); d
     <div class="bootbar"><i id="bootbar"></i></div>
     <div class="bootline" id="bootline"></div>
     <div class="wbtns">
-      <button class="btn primary" id="initBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>ابدأ رحلتك الآن — INITIALIZE</span></button>
+      <button class="btn primary" id="initBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>ابدأ رحلتك الآن — INITIALIZE</span></button>
       <button class="skip" id="skipBtn">تخطي المقدمة — Skip intro</button>
     </div>
     <div class="noauth">
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>لا يلزم تسجيل — No Registration Required</span>
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>بدون حساب — No Account Needed</span>
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>بسرعتك — Learn at Your Own Pace</span>
+      <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>لا يلزم تسجيل — No Registration Required</span>
+      <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>بدون حساب — No Account Needed</span>
+      <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>بسرعتك — Learn at Your Own Pace</span>
     </div>
   </div>
 </div>
@@ -1536,7 +1540,7 @@ a.nextmission .nm-arrow{ margin-inline-start:auto; color:var(--orange-bright); d
     <div id="scrim"></div>
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="sig"><svg viewBox="0 0 24 24" fill="none" stroke="var(--orange-bright)" stroke-width="1.6"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 8v8M8 10.5v3M16 10.5v3"/><circle cx="12" cy="12" r="1.6" fill="var(--orange-bright)" stroke="none"/></svg></div>
+        <div class="sig"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--orange-bright)" stroke-width="1.6"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 8v8M8 10.5v3M16 10.5v3"/><circle cx="12" cy="12" r="1.6" fill="var(--orange-bright)" stroke="none"/></svg></div>
         <div><h1>NEXUS</h1><small>TRAINING PROTOCOL</small></div>
       </div>
       <nav id="nav" style="display:flex;flex-direction:column;gap:5px"></nav>
@@ -1548,7 +1552,7 @@ a.nextmission .nm-arrow{ margin-inline-start:auto; color:var(--orange-bright); d
     </aside>
     <div class="main">
       <header class="topbar">
-        <button class="iconbtn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <button class="iconbtn" id="menuBtn" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <div class="crumbs" id="crumbs"></div>
         <div class="sp"></div>
         <div class="hud">
@@ -1579,37 +1583,37 @@ const today=()=>new Date().toLocaleDateString(S.prefs.langMode==='en'?'en-GB':'a
 
 /* ---------- icons ---------- */
 const IC={
- dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
- map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="12" r="2.4"/><circle cx="8" cy="19" r="2.4"/><path d="M7 7.2l9.8 3.8M16.8 13.5L9.8 17.8"/></svg>',
- draw:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="1.6" fill="currentColor" stroke="none"/></svg>',
- prog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
- quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.1 9a3 3 0 015.8 1c0 2-3 2.4-3 4"/><circle cx="12" cy="17.2" r=".8" fill="currentColor"/><circle cx="12" cy="12" r="9.2"/></svg>',
- studio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="8" height="6" rx="1.5"/><rect x="13" y="14" width="8" height="6" rx="1.5"/><path d="M7 10v4a2 2 0 002 2h4M7 10h0"/></svg>',
- lab:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3v6L4.6 18a2 2 0 001.7 3h11.4a2 2 0 001.7-3L14 9V3"/><path d="M8 3h8M7.5 14h9"/></svg>',
- final:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 5.2L20 8l-4 4.1.9 5.9-4.9-2.7L7.1 18l.9-5.9L4 8l5.6-.8L12 2z"/></svg>',
- ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 3.5v3M15 3.5v3M9 13h.01M15 13h.01M9.5 15.5h5"/></svg>',
- set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.9 2.9l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.9-2.9l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.9-2.9l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5h0a1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.9 2.9l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
- book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>',
- check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>',
- x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>',
- lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
- clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
- trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M7 6H4a1 1 0 00-1 1c0 2 1.5 3.5 4 3.5M17 6h3a1 1 0 011 1c0 2-1.5 3.5-4 3.5"/></svg>',
- bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0012 3z"/></svg>',
- warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5M12 16.8v.2"/></svg>',
- info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.2"/></svg>',
- arrowR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
- arrowL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
- play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>',
- star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 5.2L20 8l-4 4.1.9 5.9-4.9-2.7L7.1 18l.9-5.9L4 8l5.6-.8L12 2z"/></svg>',
- target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>',
- down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
- up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
- plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
- trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
- reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 109-9 9.5 9.5 0 00-6.5 2.8L3 8"/><path d="M3 3v5h5"/></svg>',
- eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
- send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>'
+ dash:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+ map:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="12" r="2.4"/><circle cx="8" cy="19" r="2.4"/><path d="M7 7.2l9.8 3.8M16.8 13.5L9.8 17.8"/></svg>',
+ draw:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="1.6" fill="currentColor" stroke="none"/></svg>',
+ prog:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ quiz:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.1 9a3 3 0 015.8 1c0 2-3 2.4-3 4"/><circle cx="12" cy="17.2" r=".8" fill="currentColor"/><circle cx="12" cy="12" r="9.2"/></svg>',
+ studio:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="8" height="6" rx="1.5"/><rect x="13" y="14" width="8" height="6" rx="1.5"/><path d="M7 10v4a2 2 0 002 2h4M7 10h0"/></svg>',
+ lab:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3v6L4.6 18a2 2 0 001.7 3h11.4a2 2 0 001.7-3L14 9V3"/><path d="M8 3h8M7.5 14h9"/></svg>',
+ final:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 5.2L20 8l-4 4.1.9 5.9-4.9-2.7L7.1 18l.9-5.9L4 8l5.6-.8L12 2z"/></svg>',
+ ai:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 3.5v3M15 3.5v3M9 13h.01M15 13h.01M9.5 15.5h5"/></svg>',
+ set:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.9 2.9l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.9-2.9l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.9-2.9l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5h0a1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.9 2.9l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
+ book:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>',
+ check:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>',
+ x:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+ lock:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+ clock:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ trophy:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M7 6H4a1 1 0 00-1 1c0 2 1.5 3.5 4 3.5M17 6h3a1 1 0 011 1c0 2-1.5 3.5-4 3.5"/></svg>',
+ bulb:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0012 3z"/></svg>',
+ warn:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5M12 16.8v.2"/></svg>',
+ info:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.2"/></svg>',
+ arrowR:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ arrowL:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+ play:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>',
+ star:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 5.2L20 8l-4 4.1.9 5.9-4.9-2.7L7.1 18l.9-5.9L4 8l5.6-.8L12 2z"/></svg>',
+ target:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>',
+ down:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+ up:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+ plus:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+ trash:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+ reset:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 109-9 9.5 9.5 0 00-6.5 2.8L3 8"/><path d="M3 3v5h5"/></svg>',
+ eye:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+ send:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>'
 };
 
 /* ---------- persistent state ---------- */
@@ -1647,12 +1651,12 @@ function nextRank(xp){for(const k of RANKS) if(xp<k.xp) return k; return null;}
 
 const ACH=[
   {id:'system_initiated', en:'SYSTEM INITIATED', ar:'تهيئة النظام', desc_ar:'أكملت أول درس في البروتوكول', desc_en:'Complete your first lesson',
-   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>'},
+   icon:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>'},
   {id:'sdlc_explorer', en:'SDLC EXPLORER', ar:'مستكشف دورة الحياة', desc_ar:'أكملت وحدة أساسيات تطوير البرمجيات', desc_en:'Complete Module 01', icon:IC.dash},
   {id:'requirements_decoder', en:'REQUIREMENTS DECODER', ar:'مُفكِّك المتطلبات', desc_ar:'أكملت وحدة هندسة المتطلبات', desc_en:'Complete Module 02', icon:IC.map},
   {id:'uml_explorer', en:'UML EXPLORER', ar:'مستكشف UML', desc_ar:'أكملت وحدة نمذجة الأنظمة UML', desc_en:'Complete Module 03', icon:IC.studio},
   {id:'data_architect', en:'DATA ARCHITECT', ar:'مهندس البيانات', desc_ar:'أكملت وحدة نمذجة البيانات', desc_en:'Complete Module 04', icon:IC.prog},
-  {id:'quality_guardian', en:'QUALITY GUARDIAN', ar:'حارس الجودة', desc_ar:'أكملت وحدة التصميم والاختبار', desc_en:'Complete Module 05', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>'},
+  {id:'quality_guardian', en:'QUALITY GUARDIAN', ar:'حارس الجودة', desc_ar:'أكملت وحدة التصميم والاختبار', desc_en:'Complete Module 05', icon:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>'},
   {id:'system_thinker', en:'SYSTEM THINKER', ar:'مفكِّر أنظمة', desc_ar:'أكملت وحدة التكامل والتفكير المنظومي', desc_en:'Complete Module 06', icon:IC.ai},
   {id:'diagram_smith', en:'DIAGRAM SMITH', ar:'صانع المخططات', desc_ar:'أكملت كل تمارين استوديو المخططات', desc_en:'Complete all Diagram Studio exercises', icon:IC.studio},
   {id:'bug_hunter', en:'BUG HUNTER', ar:'صيّاد الأخطاء', desc_ar:'أكملت كل حالات مختبر الأخطاء', desc_en:'Complete all Mistake Lab cases', icon:IC.lab},
@@ -1753,7 +1757,7 @@ function biIn(o){
   if(o==null)return'';
   if(typeof o==='string')return esc(o);
   const dup=o.ar&&o.en&&String(o.ar).includes(o.en);
-  const ar=esc(o.ar||''), en=(o.en&&!dup)?` <span class="en" style="opacity:.75;font-weight:600">( ${esc(o.en)} )</span>`:'';
+  const ar=esc(o.ar||''), en=(o.en&&!dup)?` <bdi class="en" dir="ltr" style="opacity:.75;font-weight:600;unicode-bidi:isolate">(${esc(o.en)})</bdi>`:'';
   if(S.prefs.langMode==='ar')return ar;
   if(S.prefs.langMode==='en')return (o.en&&!dup)?`<span class="en" dir="ltr">${esc(o.en)}</span>`:ar;
   return ar+en;
@@ -1994,7 +1998,7 @@ GB.prototype={
     o=o||{}; const size=o.size||12, lh=o.lh||size+2.5, fill=o.fill||this.p.ink, anchor=o.anchor||'middle';
     const w=o.weight||400, mono=o.mono?'var(--font-mono)':'inherit';
     const lines=String(str).split('\n');
-    let t=`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${fill}" font-weight="${w}" font-family="${mono}" style="paint-order:stroke" stroke="${o.halo===false?'none':this.p.halo}" stroke-width="3"${o.italic?' font-style="italic"':''}>`;
+    let t=`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${fill}" font-weight="${w}" font-family="${mono}" style="paint-order:stroke;unicode-bidi:isolate" stroke="${o.halo===false?'none':this.p.halo}" stroke-width="3"${o.italic?' font-style="italic"':''}>`;
     lines.forEach((ln,i)=>{t+=`<tspan x="${x}" dy="${i===0?0:lh}"${o.u?'text-decoration="underline"':''}>${svgEsc(ln)}</tspan>`;});
     return t+'</text>';
   },
@@ -2050,7 +2054,7 @@ GB.prototype={
       (o.label?this.mline((x1+x2)/2,(y1+y2)/2-5,o.label,{size:o.lsize||11,fill:o.lcolor||this.p.muted,weight:600}):'');
   },
   out(cls){
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.w} ${this.h}" class="${cls||''}" role="img">`+
+    return `<svg xmlns="http://www.w3.org/2000/svg" direction="ltr" viewBox="0 0 ${this.w} ${this.h}" class="${cls||''}" role="img">`+
       `<defs>`+
       ['ah:line','ahG:green','ahC:cyan','ahB:blue','ahR:red','ahW:warn'].map(d=>{const[n,c]=d.split(':');return `<marker id="${n}-${this.k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${this.p[c]}"/></marker>`;}).join('')+
       `<marker id="tri-${this.k}" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="15" markerHeight="13" orient="auto"><path d="M1 1L13 6L1 11z" fill="none" stroke="${this.p.line}" stroke-width="1.4"/></marker>`+
@@ -2307,7 +2311,7 @@ DIAGRAMS.d_sdlc_cycle=function(){
 
 /* --- waterfall cascade --- */
 DIAGRAMS.d_waterfall=function(){
-  const g=new GB(920,430,S.prefs.theme||'dark');
+  const g=new GB(920,448,S.prefs.theme||'dark');
   const st=['Requirements','Design','Implementation','Testing','Deployment','Maintenance'];
   const ar=['المتطلبات','التصميم','التنفيذ','الاختبار','النشر','الصيانة'];
   st.forEach((s,i)=>{
@@ -2318,7 +2322,7 @@ DIAGRAMS.d_waterfall=function(){
     if(i<st.length-1)g.b.push(`<line x1="${x+150}" y1="${y+24}" x2="${x+196}" y2="${y+56}" stroke="${g.p.line}" stroke-width="1.5" marker-end="url(#ah-${g.k})"/>`);
   });
   g.b.push(`<path d="M120 370 C 300 430, 560 430, 760 340" fill="none" stroke="${g.p.red}" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#ahR-${g.k})"/>`);
-  g.b.push(g.mline(440,415,'feedback loop — حلقة راجعة محدودة (الرجوع للخلف صعب ومكلف)',{size:11,fill:g.p.red}));
+  g.b.push(g.mline(440,431,'feedback loop — حلقة راجعة محدودة (الرجوع للخلف صعب ومكلف)',{size:11,fill:g.p.red}));
   g.b.push(g.mline(80,24,'Waterfall — الشلال',{size:13,fill:g.p.cyan,weight:700,anchor:'start'}));
   return g.out();
 };
@@ -2892,6 +2896,7 @@ function normTxt(s){return String(s||'').toLowerCase().replace(/[\u064B-\u0652]/
 
 function createQuiz(el,questions,opts){
   opts=opts||{};
+  if(el&&el.classList)el.classList.add('quiz');
   const st={idx:0, first:[], attempts:qs=>0, done:false, qState:questions.map(()=>({attempts:0,correct:false,half:false,revealed:false}))};
   let ui={};
   function headHTML(){
@@ -6735,7 +6740,7 @@ function renderLabHub(){
       <div style="width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;${rec&&rec.done?'background:rgba(57,245,165,.14);color:var(--green);border:1px solid rgba(57,245,165,.4)':'background:rgba(255,107,122,.1);color:var(--bad);border:1px solid rgba(255,107,122,.35)'}">${rec&&rec.done?IC.check:IC.lab}</div>
       <div style="flex:1;min-width:0"><div style="font-weight:700">${biIn(cs.title)}</div>
       <div class="small muted">مستوى صعوبة ${'★'.repeat(cs.level)}${'☆'.repeat(6-cs.level)} · 6 عيوب مرشحة · +25 XP ${rec?`· أفضل نتيجة <b style="color:var(--green)">${rec.best}%</b>`:''}</div></div>
-      ${can?IC.arrowL:`<span class="badge locked">${IC.lock}</span>`}</a>`;
+      ${can?`<span style="flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px">${IC.arrowL}</span>`:`<span class="badge locked">${IC.lock}</span>`}</a>`;
     if(rec&&rec.done)unlocked=true; else if(can)unlocked=false;
     return row;
   }).join('');
