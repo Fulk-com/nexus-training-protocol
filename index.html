@@ -1570,7 +1570,7 @@ a.nextmission .nm-arrow{ margin-inline-start:auto; color:var(--orange-bright); d
         </div>
       </header>
       <div class="content" id="content"></div>
-      <footer class="site-footer en" dir="ltr">powerd by <span>fulk</span></footer>
+      <footer class="site-footer en" dir="ltr">powered by <span>fulk</span></footer>
     </div>
   </div>
 </div>
@@ -1706,6 +1706,8 @@ function nextUpLesson(){
   return null;
 }
 function studioDoneCount(){return STUDIO_EX.filter(e=>S.studio[e.id]&&S.studio[e.id].done).length;}
+function coreStudioDoneCount(){return STUDIO_EX.filter(e=>e.core&&S.studio[e.id]&&S.studio[e.id].done).length;}
+function coreStudioTotal(){return STUDIO_EX.filter(e=>e.core).length;}
 function labDoneCount(){return LAB_CASES.filter(c=>S.lab[c.id]&&S.lab[c.id].done).length;}
 
 function checkAutoAch(){
@@ -1883,7 +1885,7 @@ function parseHash(){
 }
 function setCrumbs(arr){
   $('#crumbs').innerHTML=arr.map((c,i)=>{
-    const inner=c.h?`<a href="${c.h}">${esc(c.t)}</a>`:`<b>${esc(c.t)}</b>`;
+    const inner=c.h?`<a href="${c.h}"><bdi>${esc(c.t)}</bdi></a>`:`<b><bdi>${esc(c.t)}</bdi></b>`;
     return inner+(i<arr.length-1?' <span class="sep">/</span>':'');
   }).join('');
   try{LAST_CTX={route:(parseHash().seg[0]||'dashboard'),label:arr[arr.length-1].t};}catch(e){}
@@ -1906,7 +1908,7 @@ function renderNav(){
   const cur=(parseHash().seg[0]||'dashboard');
   $('#nav').innerHTML=NAV.map(n=>{
     let mini='';
-    if(n.key==='studio'&&STUDIO_EX.length)mini=`${studioDoneCount()}/${STUDIO_EX.length}`;
+    if(n.key==='studio'&&STUDIO_EX.length)mini=`${coreStudioDoneCount()}/${coreStudioTotal()}`;
     if(n.key==='lab'&&LAB_CASES.length)mini=`${labDoneCount()}/${LAB_CASES.length}`;
     if(n.key==='roadmap'&&MODULES.length){const d=MODULES.filter(m=>moduleComplete(m)).length;mini=d+'/'+MODULES.length;}
     if(n.key==='diagrams'&&MODULES.length){const fm=MODULES.filter(m=>m.free);
@@ -1970,7 +1972,8 @@ function initParticles(){
 const BOOT_LINES=['> NEXUS core: online', '> loading training modules ... 6/6', '> curriculum interface: decoded', '> SYSTEM READY — welcome, analyst'];
 function runWelcome(){
   const w=$('#welcome');
-  if(S.seenIntro){w.classList.add('off'); $('#app').classList.add('on'); return;}
+  const deepLink=location.hash&&location.hash.length>3&&!/^#\/(dashboard)?$/.test(location.hash);
+  if(S.seenIntro||deepLink){S.seenIntro=true; save(); w.classList.add('off'); $('#app').classList.add('on'); return;}
   $('#app').classList.add('on');
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let i=0;
@@ -1984,7 +1987,7 @@ function runWelcome(){
   }else{$('#bootline').textContent=BOOT_LINES[3]; $('#bootbar').style.width='100%';}
   const enter=()=>{S.seenIntro=true; save(); w.classList.add('off');};
   $('#initBtn').onclick=()=>{enter(); navigate('#/dashboard');};
-  $('#skipBtn').onclick=()=>{enter(); navigate('#/dashboard');};
+  $('#skipBtn').onclick=()=>{enter();};
 }
 </script>
 <script>
@@ -4977,7 +4980,7 @@ reg('diagrams',()=>{
     </div></div>
     <div class="statrow mt">
       <div class="stat"><div class="v">${doneCnt}/${lessons.length}</div><div class="k">دروس المسار مكتملة</div></div>
-      <div class="stat"><div class="v cy">${studioDoneCount()}/${STUDIO_EX.filter(e=>e.core).length}</div><div class="k">تمارين استوديو الرسم</div></div>
+      <div class="stat"><div class="v cy">${coreStudioDoneCount()}/${coreStudioTotal()}</div><div class="k">تمارين استوديو الرسم</div></div>
       <div class="stat"><div class="v cy">${labDoneCount()}/${LAB_CASES.length}</div><div class="k">حالات مختبر الأخطاء</div></div>
       <div class="stat"><div class="v wh">${evalRec?evalRec.best+'%':'—'}</div><div class="k">أفضل نتيجة التقييم</div></div>
     </div>
@@ -5348,7 +5351,7 @@ reg('challenges',()=>{
       <div style="width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;background:rgba(255,200,87,.12);color:var(--warn);border:1px solid rgba(255,200,87,.4)">${IC.quiz}</div>
       <div style="flex:1;min-width:0"><div style="font-weight:700">M${String(m.id).padStart(2,'0')} — ${biIn(m.challenge.title)}</div>
       <div class="small muted">${open?`${m.free?'<b style="color:var(--green)">مفتوح دائمًا</b> · ':''}${m.challenge.questions.length} أسئلة ${c?`· أفضل نتيجة <b class="pc" style="color:var(--green)">${c.best}%</b>`:''}`:'مقفل — أكمل دروس الوحدة'}</div></div>
-      ${open?`<a class="btn sm" href="#/challenge/${m.id}">${c?'إعادة':'ابدأ'}</a>`:`<span class="badge locked">${IC.lock}</span>`}</div>`;
+      ${open?`<a class="btn sm" href="#/challenge/${m.id}">${c?'إعادة':'ابدأ'}</a>`:`<span class="badge locked">${IC.lock} مغلق</span>`}</div>`;
   }).join('');
   $('#content').innerHTML=`
     <div class="sec-title"><span class="tag">KNOWLEDGE CHALLENGES</span><h2>التحديات المعرفية</h2><div class="line"></div></div>
@@ -5398,7 +5401,7 @@ reg('dashboard',()=>{
   const r=rankOf(S.xp),n=nextRank(S.xp);
   const next=nextUpLesson();
   const cp=coursePercent();
-  const studioPct=STUDIO_EX.length?Math.round(studioDoneCount()/STUDIO_EX.length*100):0;
+  const studioPct=coreStudioTotal()?Math.round(coreStudioDoneCount()/coreStudioTotal()*100):0;
   const labPct=LAB_CASES.length?Math.round(labDoneCount()/LAB_CASES.length*100):0;
   const finalAvail=moduleComplete(MODULES[3]);
   $('#content').innerHTML=`
@@ -6918,7 +6921,7 @@ function renderLabHub(){
       <div style="width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;${rec&&rec.done?'background:rgba(57,245,165,.14);color:var(--green);border:1px solid rgba(57,245,165,.4)':'background:rgba(255,107,122,.1);color:var(--bad);border:1px solid rgba(255,107,122,.35)'}">${rec&&rec.done?IC.check:IC.lab}</div>
       <div style="flex:1;min-width:0"><div style="font-weight:700">${biIn(cs.title)}</div>
       <div class="small muted">مستوى صعوبة ${'★'.repeat(cs.level)}${'☆'.repeat(6-cs.level)} · 6 عيوب مرشحة · +25 XP ${rec?`· أفضل نتيجة <b style="color:var(--green)">${rec.best}%</b>`:''}</div></div>
-      ${can?`<span style="flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px">${IC.arrowL}</span>`:`<span class="badge locked">${IC.lock}</span>`}</a>`;
+      ${can?`<span style="flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px">${IC.arrowL}</span>`:`<span class="badge locked">${IC.lock} مغلق</span>`}</a>`;
     if(rec&&rec.done)unlocked=true; else if(can)unlocked=false;
     return row;
   }).join('');
@@ -8084,7 +8087,7 @@ reg('diagrams',()=>{
     </div></div>
     <div class="statrow mt">
       <div class="stat"><div class="v">${doneCnt}/${lessons.length}</div><div class="k">${biIn({ar:'دروس المسار مكتملة',en:'Track lessons done'})}</div></div>
-      <div class="stat"><div class="v cy">${studioDoneCount()}/${STUDIO_EX.filter(e=>e.core).length}</div><div class="k">${biIn({ar:'تمارين استوديو الرسم',en:'Studio exercises'})}</div></div>
+      <div class="stat"><div class="v cy">${coreStudioDoneCount()}/${coreStudioTotal()}</div><div class="k">${biIn({ar:'تمارين استوديو الرسم',en:'Studio exercises'})}</div></div>
       <div class="stat"><div class="v cy">${labDoneCount()}/${LAB_CASES.length}</div><div class="k">${biIn({ar:'حالات مختبر الأخطاء',en:'Lab cases'})}</div></div>
       <div class="stat"><div class="v wh">${evalRec?evalRec.best+'%':'—'}</div><div class="k">${biIn({ar:'أفضل نتيجة التقييم',en:'Best exam score'})}</div></div>
     </div>
