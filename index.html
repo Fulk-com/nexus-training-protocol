@@ -563,7 +563,7 @@ table.edu tr:nth-child(even) td{background:rgba(66,217,245,.04)}
 /* ============ WELCOME PORTAL ============ */
 #welcome{position:fixed; inset:0; z-index:500; display:flex; align-items:center; justify-content:center;
   background:radial-gradient(1200px 700px at 50% 30%,#172A3A 0%,#0C1622 55%,#060D15 100%); overflow:hidden; transition:opacity .6s ease}
-#welcome.off{opacity:0; pointer-events:none}
+#welcome.off{display:none !important; opacity:0; pointer-events:none}
 #welcome .wgrid{position:absolute; inset:0;
   background-image:linear-gradient(rgba(66,217,245,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(66,217,245,.06) 1px,transparent 1px);
   background-size:52px 52px; mask-image:radial-gradient(700px 480px at 50% 42%,#000 30%,transparent 75%);
@@ -1541,6 +1541,17 @@ a.nextmission .nm-arrow{ margin-inline-start:auto; color:var(--orange-bright); d
   </div>
 </div>
 
+<script>
+/* Early welcome gate — hides the splash before the app boots when the visitor
+   arrived on a deep link or has already seen the intro. No state is required
+   for deep links: the URL hash alone decides. */
+(function(){try{
+  var deep=location.hash&&location.hash.length>3&&!/^#\/(dashboard)?$/.test(location.hash);
+  var seen=false;
+  try{var s=JSON.parse(localStorage.getItem('nexus_state_v1')||'{}'); seen=!!s.seenIntro;}catch(e){}
+  if(deep||seen){window.__WELCOME_SKIP=true; var w=document.getElementById('welcome'); if(w){w.style.display='none'; w.classList.add('off');}}
+}catch(e){}})();
+</script>
 <!-- ============ APP SHELL ============ -->
 <div class="app" id="app">
   <div class="shell">
@@ -1570,7 +1581,7 @@ a.nextmission .nm-arrow{ margin-inline-start:auto; color:var(--orange-bright); d
         </div>
       </header>
       <div class="content" id="content"></div>
-      <footer class="site-footer en" dir="ltr">powered by <span>fulk</span></footer>
+      <footer class="site-footer en" dir="ltr">powered by <span>Fulk</span></footer>
     </div>
   </div>
 </div>
@@ -1972,6 +1983,7 @@ function initParticles(){
 const BOOT_LINES=['> NEXUS core: online', '> loading training modules ... 6/6', '> curriculum interface: decoded', '> SYSTEM READY — welcome, analyst'];
 function runWelcome(){
   const w=$('#welcome');
+  if(window.__WELCOME_SKIP){S.seenIntro=true; save(); w.style.display='none'; w.classList.add('off'); $('#app').classList.add('on'); return;}
   const deepLink=location.hash&&location.hash.length>3&&!/^#\/(dashboard)?$/.test(location.hash);
   if(S.seenIntro||deepLink){S.seenIntro=true; save(); w.classList.add('off'); $('#app').classList.add('on'); return;}
   $('#app').classList.add('on');
