@@ -674,7 +674,7 @@ body[data-lang="en"] .quote-ar{display:none!important}
 .ms-main{display:grid; grid-template-columns:1fr 300px; gap:12px; align-items:start}
 @media (max-width:900px){.ms-main{grid-template-columns:1fr}}
 .ms-canvas{background:#0C1622; border:1px solid var(--line); border-radius:14px; overflow:auto}
-.ms-canvas svg{display:block; width:100%; height:auto; min-width:820px; touch-action:none}
+.ms-canvas svg{display:block; width:100%; height:auto; touch-action:none}
 .ms-node{cursor:grab}
 .ms-node:active{cursor:grabbing}
 .ms-sel{outline:none}
@@ -833,7 +833,7 @@ table th,table td{padding:9px 12px}
   .diag svg{min-width:600px}
   .diag.xl{padding:10px}
   .diag.xl svg{min-width:940px}
-  .ms-canvas svg{min-width:720px}
+  .ms-canvas svg{min-width:0}
   /* studio column rows: name/type/ref get full rows, PK/FK stay tappable */
   .ms-colrow{grid-template-columns:1fr 1fr 36px 36px 40px; gap:6px}
   .ms-colrow>*:nth-child(1){grid-column:1/5}
@@ -8131,9 +8131,12 @@ function msSave(){ try{ localStorage.setItem(MS_KEY, JSON.stringify(MS)); }catch
 function msLoad(){
   try{ MS=JSON.parse(localStorage.getItem(MS_KEY)); }catch(e){ MS=null; }
   if(!MS||typeof MS!=='object'||!MS.erd||!MS.dfd||!MS.schema){
-    MS={ tab:'erd', erd:msExERD(), dfd:msExDFD(), schema:msExSchema() };
+    MS={ tab:'erd', erd:msExERD(), dfd:msExDFD(), schema:msExSchema(), uc:msExUC(), cls:msExClass(), seq:msExSeq() };
     msSave();
   }
+  if(!MS.uc)MS.uc=msExUC();
+  if(!MS.cls)MS.cls=msExClass();
+  if(!MS.seq)MS.seq=msExSeq();
   if(!MS.tab)MS.tab='erd';
 }
 function msExERD(){ return {seq:10, nodes:[
@@ -8162,6 +8165,44 @@ function msExDFD(){ return {seq:10, nodes:[
   {id:'f4',from:'d4',to:'d2',label:'Book Details'},
   {id:'f5',from:'d6',to:'d5',label:'New Book Data'},
   {id:'f6',from:'d5',to:'d4',label:'Updated Book Data'}
+ ]};}
+function msExUC(){ return {seq:10, nodes:[
+  {id:'u1',type:'actor',x:130,y:170,label:'Member'},
+  {id:'u2',type:'actor',x:130,y:430,label:'Librarian'},
+  {id:'u3',type:'usecase',x:480,y:120,label:'Search Book'},
+  {id:'u4',type:'usecase',x:480,y:230,label:'Borrow Book'},
+  {id:'u5',type:'usecase',x:480,y:340,label:'Return Book'},
+  {id:'u6',type:'usecase',x:760,y:230,label:'Authenticate'},
+  {id:'u7',type:'usecase',x:760,y:430,label:'Manage Catalog'}
+ ], edges:[
+  {id:'g1',from:'u1',to:'u3',type:'assoc',label:''},
+  {id:'g2',from:'u1',to:'u4',type:'assoc',label:''},
+  {id:'g3',from:'u1',to:'u5',type:'assoc',label:''},
+  {id:'g4',from:'u2',to:'u7',type:'assoc',label:''},
+  {id:'g5',from:'u4',to:'u6',type:'include',label:''},
+  {id:'g6',from:'u5',to:'u6',type:'include',label:''}
+ ]};}
+function msExClass(){ return {seq:10, nodes:[
+  {id:'c1',type:'cls',x:220,y:170,label:'Member',attrs:'- member_id : int\n- name : string',methods:'+ borrowBook()\n+ returnBook()'},
+  {id:'c2',type:'cls',x:560,y:170,label:'Book',attrs:'- book_id : int\n- title : string\n- copies : int',methods:'+ isAvailable() : bool'},
+  {id:'c3',type:'cls',x:560,y:430,label:'Loan',attrs:'- loan_id : int\n- issue_date : date\n- due_date : date',methods:'+ isOverdue() : bool'},
+  {id:'c4',type:'cls',x:220,y:430,label:'Person',attrs:'- name : string',methods:''}
+ ], edges:[
+  {id:'g1',from:'c1',to:'c3',type:'assoc',label:'borrows',cf:'1',ct:'0..*'},
+  {id:'g2',from:'c2',to:'c3',type:'assoc',label:'',cf:'1',ct:'0..*'},
+  {id:'g3',from:'c1',to:'c4',type:'inherit',label:'',cf:'',ct:''}
+ ]};}
+function msExSeq(){ return {seq:10, nodes:[
+  {id:'s1',type:'sactor',x:120,y:54,label:'Member'},
+  {id:'s2',type:'part',x:380,y:54,label:': LibraryUI'},
+  {id:'s3',type:'part',x:640,y:54,label:': LibrarySystem'},
+  {id:'s4',type:'part',x:900,y:54,label:': Database'}
+ ], edges:[
+  {id:'g1',from:'s1',to:'s2',type:'sync',label:'borrowBook(id)'},
+  {id:'g2',from:'s2',to:'s3',type:'sync',label:'borrow(member_id, book_id)'},
+  {id:'g3',from:'s3',to:'s4',type:'sync',label:'checkAvailability(book_id)'},
+  {id:'g4',from:'s4',to:'s3',type:'ret',label:'available = true'},
+  {id:'g5',from:'s3',to:'s2',type:'ret',label:'loan confirmed'}
  ]};}
 function msExSchema(){ return {seq:10, tables:[
   {id:'t1',x:200,y:170,name:'members',cols:[
@@ -8204,6 +8245,16 @@ function msNodeSize(n){
     if(n.type==='store'){ const m=Math.max(String(n.label||'').length,8); return {w:Math.max(150,m*7.6+30),h:30}; }
     const m=Math.max(String(n.label||'').length,6); return {w:Math.max(128,m*7.6+28),h:46};
   }
+  if(MS.tab==='uc'){
+    if(n.type==='actor')return {w:76,h:100};
+    const m=Math.max(String(n.label||'').length,8); return {w:Math.max(150,m*7.4+38),h:64};
+  }
+  if(MS.tab==='cls'){
+    const at=(n.attrs||'').split('\n').filter(s=>s.trim()), mt=(n.methods||'').split('\n').filter(s=>s.trim());
+    const m=Math.max(String(n.label||'').length,...at.map(s=>s.length),...mt.map(s=>s.length),10);
+    return {w:Math.max(196,m*7+34), h:36+Math.max(at.length,1)*19+Math.max(mt.length,1)*19+16};
+  }
+  if(MS.tab==='seq')return {w:150,h:42};
   return {w:250,h:100};
 }
 function msTableSize(t){
@@ -8244,7 +8295,28 @@ function msNodeSVG(n){
   let inner='', outline='';
   const ow=s.w/2+7, oh=s.h/2+7;
   if(sel||from)outline=`<rect x="${-ow}" y="${-oh}" width="${ow*2}" height="${oh*2}" rx="10" fill="none" stroke="${from?MS_PAL.warn:MS_PAL.cyan}" stroke-width="1.8" stroke-dasharray="7 5" pointer-events="none"/>`;
-  if(tab==='erd'&&n.type==='entity'){
+  if(tab==='uc'&&n.type==='actor'){
+    inner+=`<circle cx="0" cy="${-s.h/2+16}" r="10" fill="none" stroke="${MS_PAL.line}" stroke-width="1.8"/>
+    <path d="M0 ${-s.h/2+26} V${-s.h/2+58} M${-22} ${-s.h/2+38} H22 M0 ${-s.h/2+58} L${-16} ${-s.h/2+80} M0 ${-s.h/2+58} L16 ${-s.h/2+80}" stroke="${MS_PAL.line}" stroke-width="1.8" fill="none"/>`;
+    inner+=msText(0,s.h/2-2,n.label||'Actor',{size:13,weight:700});
+  }else if(tab==='uc'&&n.type==='usecase'){
+    inner+=`<ellipse cx="0" cy="0" rx="${s.w/2}" ry="${s.h/2}" fill="rgba(66,217,245,.10)" stroke="${MS_PAL.cyan}" stroke-width="1.6"/>`;
+    inner+=msText(0,5,msWrap(n.label||'Use Case',16).join('\n'),{size:13,weight:600});
+  }else if(tab==='cls'&&n.type==='cls'){
+    const at=(n.attrs||'').split('\n').filter(x=>x.trim()), mt=(n.methods||'').split('\n').filter(x=>x.trim());
+    inner+=`<rect x="${-s.w/2}" y="${-s.h/2}" width="${s.w}" height="${s.h}" fill="${MS_PAL.paper}" stroke="${MS_PAL.line}" stroke-width="1.4"/>`;
+    inner+=`<rect x="${-s.w/2}" y="${-s.h/2}" width="${s.w}" height="36" fill="rgba(229,138,43,.14)"/>`;
+    inner+=msText(0,-s.h/2+23,n.label||'Class',{size:14,weight:800});
+    inner+=`<line x1="${-s.w/2}" y1="${-s.h/2+36}" x2="${s.w/2}" y2="${-s.h/2+36}" stroke="${MS_PAL.line}" stroke-width="1.2"/>`;
+    at.forEach((a,i)=>{ inner+=`<text x="${-s.w/2+10}" y="${-s.h/2+36+16+i*19}" font-size="12" font-family="var(--font-mono)" fill="${MS_PAL.ink}">${esc(a)}</text>`; });
+    const my=-s.h/2+36+Math.max(at.length,1)*19+8;
+    inner+=`<line x1="${-s.w/2}" y1="${my-13}" x2="${s.w/2}" y2="${my-13}" stroke="${MS_PAL.line}" stroke-width="1.2"/>`;
+    mt.forEach((a,i)=>{ inner+=`<text x="${-s.w/2+10}" y="${my+3+i*19}" font-size="12" font-family="var(--font-mono)" fill="${MS_PAL.ink}">${esc(a)}</text>`; });
+  }else if(tab==='seq'){
+    inner+=`<line x1="0" y1="21" x2="0" y2="${MS_H-90}" stroke="${MS_PAL.muted}" stroke-width="1.3" stroke-dasharray="6 5"/>`;
+    inner+=`<rect x="${-s.w/2}" y="${-s.h/2}" width="${s.w}" height="${s.h}" fill="${MS_PAL.paper}" stroke="${n.type==='sactor'?MS_PAL.warn:MS_PAL.cyan}" stroke-width="1.5"/>`;
+    inner+=msText(0,5,n.label||'Participant',{size:12.5,weight:700});
+  }else if(tab==='erd'&&n.type==='entity'){
     const lines=(n.attrs||'').split('\n').filter(x=>x.trim());
     inner+=`<rect x="${-s.w/2}" y="${-s.h/2}" width="${s.w}" height="34" fill="rgba(57,245,165,.13)" stroke="${MS_PAL.green}" stroke-width="1.5"/>`;
     inner+=`<rect x="${-s.w/2}" y="${-s.h/2+34}" width="${s.w}" height="${s.h-34}" fill="${MS_PAL.paper}" stroke="${MS_PAL.green}" stroke-width="1.2"/>`;
@@ -8303,15 +8375,39 @@ function msEdgesSVG(){
     });});
     return out;
   }
+  if(tab==='seq'){
+    (d.edges||[]).forEach((e,i)=>{
+      const a=msNodeById(e.from), b=msNodeById(e.to); if(!a||!b)return;
+      const y=128+i*48, sel=msSel&&msSel.kind==='edge'&&msSel.id===e.id;
+      const col=sel?MS_PAL.warn:MS_PAL.line, ret=e.type==='ret';
+      out+=`<line data-ehit="${e.id}" x1="${Math.min(a.x,b.x)}" y1="${y}" x2="${Math.max(a.x,b.x)}" y2="${y}" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`;
+      if(a.id===b.id){
+        out+=`<path d="M${a.x} ${y} h44 v26 h-44" fill="none" stroke="${col}" stroke-width="1.7" ${ret?'stroke-dasharray="6 4"':''} marker-end="url(#ahC-ms)" pointer-events="none"/>`;
+      }else{
+        out+=`<line x1="${a.x}" y1="${y}" x2="${b.x}" y2="${y}" stroke="${col}" stroke-width="1.7" ${ret?'stroke-dasharray="6 4"':''} marker-end="url(#ahC-ms)" pointer-events="none"/>`;
+      }
+      out+=msText((a.x+b.x)/2+(a.id===b.id?52:0),y-8,(i+1)+': '+(e.label||'message()'),{size:12,weight:600,fill:sel?MS_PAL.warn:MS_PAL.ink});
+    });
+    return out;
+  }
   (d.edges||[]).forEach(e=>{
     const gm=msEdgeGeom(e); if(!gm)return;
     const sel=msSel&&msSel.kind==='edge'&&msSel.id===e.id;
     const col=sel?MS_PAL.warn:(tab==='dfd'?MS_PAL.cyan:MS_PAL.line);
+    const dash=(tab==='uc'&&(e.type==='include'||e.type==='extend'))?' stroke-dasharray="7 5"':'';
+    const marker= tab==='dfd' ? ' marker-end="url(#ahC-ms)"'
+      : (tab==='uc'&&(e.type==='include'||e.type==='extend')) ? ' marker-end="url(#ahC-ms)"'
+      : tab==='cls'&&e.type==='inherit' ? ' marker-end="url(#tri-ms)"'
+      : tab==='cls'&&e.type==='aggr' ? ' marker-start="url(#diaO-ms)"'
+      : tab==='cls'&&e.type==='comp' ? ' marker-start="url(#diaF-ms)"' : '';
     out+=`<line data-ehit="${e.id}" x1="${gm.x1}" y1="${gm.y1}" x2="${gm.x2}" y2="${gm.y2}" stroke="transparent" stroke-width="16" style="cursor:pointer"/>`;
-    out+=`<line x1="${gm.x1}" y1="${gm.y1}" x2="${gm.x2}" y2="${gm.y2}" stroke="${col}" stroke-width="${sel?3:1.7}" ${tab==='dfd'?`marker-end="url(#ahC-ms)"`:''} pointer-events="none"/>`;
-    if(tab==='erd'){
-      if(e.cf)out+=msText(gm.q1x,gm.q1y-8,e.cf,{size:16,fill:MS_PAL.green,weight:800});
-      if(e.ct)out+=msText(gm.q2x,gm.q2y-8,e.ct,{size:16,fill:MS_PAL.green,weight:800});
+    out+=`<line x1="${gm.x1}" y1="${gm.y1}" x2="${gm.x2}" y2="${gm.y2}" stroke="${col}" stroke-width="${sel?3:1.7}"${dash}${marker} pointer-events="none"/>`;
+    if(tab==='erd'||tab==='cls'){
+      if(e.cf)out+=msText(gm.q1x,gm.q1y-8,e.cf,{size:15,fill:MS_PAL.green,weight:800});
+      if(e.ct)out+=msText(gm.q2x,gm.q2y-8,e.ct,{size:15,fill:MS_PAL.green,weight:800});
+      if(tab==='cls'&&e.label)out+=msText(gm.mx,gm.my-8,e.label,{size:12,weight:600});
+    }else if(tab==='uc'&&(e.type==='include'||e.type==='extend')){
+      out+=msText(gm.mx,gm.my-8,'«'+e.type+'»'+(e.label?' '+e.label:''),{size:12,weight:700,fill:MS_PAL.cyan});
     }else if(e.label){
       out+=msText(gm.mx,gm.my-8,e.label,{size:12.5,weight:600});
     }
@@ -8324,6 +8420,9 @@ function msSVG(){
   return `<svg id="msSvg" viewBox="0 0 ${MS_W} ${MS_H}" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="ahC-ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${MS_PAL.cyan}"/></marker>
+      <marker id="tri-ms" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="15" markerHeight="13" orient="auto"><path d="M1 1L13 6L1 11z" fill="${MS_PAL.paper}" stroke="${MS_PAL.line}" stroke-width="1.3"/></marker>
+      <marker id="diaO-ms" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="15" markerHeight="11" orient="auto"><path d="M1 5L7 1L13 5L7 9z" fill="${MS_PAL.paper}" stroke="${MS_PAL.line}" stroke-width="1.2"/></marker>
+      <marker id="diaF-ms" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="15" markerHeight="11" orient="auto"><path d="M1 5L7 1L13 5L7 9z" fill="${MS_PAL.line}" stroke="${MS_PAL.line}" stroke-width="1.2"/></marker>
       <pattern id="grid-ms" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="rgba(120,170,200,.16)"/></pattern>
     </defs>
     <rect x="0" y="0" width="${MS_W}" height="${MS_H}" fill="${MS_PAL.bg}"/>
@@ -8365,6 +8464,9 @@ function msPanel(){
       '1) Add elements from the toolbar above.<br>2) Drag any element to move it.<br>3) Press Connect, then click two elements to link them.<br>4) Click any element or line to edit its properties here.<br>5) Everything autosaves in your browser; export PNG/SVG from the toolbar.')}</div>
     <div class="ms-hint" style="margin-top:10px">${tab==='erd'?msL('تذكير ERD: الخصائص سطرًا سطرًا، وابدأ المفتاح الأساسي بـ * مثل *student_id. العلاقة معين بين كيانين، والكارديناليتي على طرفي كل خط.','ERD reminder: one attribute per line; prefix the primary key with * e.g. *student_id. A relationship is a diamond between two entities; cardinality sits at both ends of each line.')
       :tab==='dfd'?msL('تذكير DFD: العملية دائرة باسم "فعل + مفعول" مرقمة (1.0)، والمخزن يبدأ بـ D ورقم، وكل سهم يحمل اسم البيانات المنقولة لا فعلًا.','DFD reminder: a process is a numbered circle named verb + object (1.0); a store starts with D + number; every arrow is labeled with a data name, never a verb.')
+      :tab==='uc'?msL('تذكير Use Case: الفاعل خارج حدود النظام دائمًا، وحالات الاستخدام أفعال بهدف (فعل + مفعول)، و«include» من الأساس و«extend» من التمديد إلى الأساس.','Reminder: actors live outside the boundary, use cases are verb-goals, include points from the base, extend from the extension to the base.')
+      :tab==='cls'?msL('تذكير Class: الاسم ثم الخصائص ثم العمليات في ثلاثة أقسام، والوراثة سهم مفرغ نحو الأب، والاحتواء معين ممتلئ عند الكل.','Reminder: name / attributes / methods in three sections; inheritance = hollow arrow to the parent; composition = filled diamond at the whole.')
+      :tab==='seq'?msL('تذكير Sequence: الزمن يتدفق للأسفل — رتّب الرسائل بأزرار الترتيب في خصائص كل رسالة، والعودة خط متقطع.','Reminder: time flows downward — reorder messages with the order buttons in each message’s properties; returns are dashed.')
       :msL('تذكير Schema: علّم PK للمفتاح الأساسي وFK للأجنبي، واكتب مرجع الـ FK بصيغة table.column مثل members.member_id — وسيظهر خط الربط ويُولَّد الـ SQL تلقائيًا.','Schema reminder: tick PK / FK per column; write the FK reference as table.column e.g. members.member_id — the link line and the SQL are generated automatically.')}</div>`;
   }
   if(msSel.kind==='edge'){
@@ -8377,6 +8479,37 @@ function msPanel(){
       <label>${msL('الكارديناليتي قرب الطرف الثاني','Cardinality near second end')}</label>
       <select data-f="ct">${opts(e.ct)}</select>
       <div class="ms-hint">${msL('اقرأها عبر الخط كله: M عند Student وN عند Course تعني علاقة كثير-لكثير عبر المعين.','Read across the whole line: M at Student and N at Course means many-to-many through the diamond.')}</div>${del}`;
+    }
+    if(tab==='uc'){
+      const opts=v=>['assoc','include','extend','generalize'].map(o=>`<option value="${o}" ${v===o?'selected':''}>${o}</option>`).join('');
+      return `<h4>${msL('خصائص العلاقة','Relationship properties')}</h4>
+      <label>${msL('نوع العلاقة','Relationship type')}</label>
+      <select data-f="type">${opts(e.type||'assoc')}</select>
+      <div class="ms-hint">${msL('اتجاه السهم من العنصر الأول الذي ضغطته إلى الثاني: في «include» من الأساس إلى المُدرَج، وفي «extend» من التمديد إلى الأساس، وفي التعميم من الابن إلى الأب.','Direction runs from the first clicked element to the second: include = base → included, extend = extension → base, generalization = child → parent.')}</div>${del}`;
+    }
+    if(tab==='cls'){
+      const opts=v=>['assoc','inherit','aggr','comp'].map(o=>`<option value="${o}" ${v===o?'selected':''}>${o}</option>`).join('');
+      const copts=v=>['','1','0..1','0..*','1..*','*'].map(o=>`<option value="${o}" ${v===o?'selected':''}>${o||'—'}</option>`).join('');
+      return `<h4>${msL('خصائص العلاقة','Relationship properties')}</h4>
+      <label>${msL('نوع العلاقة','Relationship type')}</label>
+      <select data-f="type">${opts(e.type||'assoc')}</select>
+      <label>${msL('اسم العلاقة (اختياري)','Relationship name (optional)')}</label>
+      <input type="text" data-f="label" value="${esc(e.label||'')}">
+      <label>${msL('التعددية قرب الطرف الأول','Multiplicity near first end')}</label>
+      <select data-f="cf">${copts(e.cf)}</select>
+      <label>${msL('التعددية قرب الطرف الثاني','Multiplicity near second end')}</label>
+      <select data-f="ct">${copts(e.ct)}</select>${del}`;
+    }
+    if(tab==='seq'){
+      const idx=(d.edges||[]).findIndex(x=>x.id===e.id);
+      const opts=v=>['sync','ret'].map(o=>`<option value="${o}" ${v===o?'selected':''}>${o==='sync'?msL('رسالة متزامنة','Synchronous call'):msL('رسالة عودة','Return')}</option>`).join('');
+      return `<h4>${msL('خصائص الرسالة','Message properties')}</h4>
+      <label>${msL('نص الرسالة','Message text')}</label>
+      <input type="text" data-f="label" value="${esc(e.label||'')}" placeholder="method(args)">
+      <label>${msL('النوع','Kind')}</label>
+      <select data-f="type">${opts(e.type||'sync')}</select>
+      <label>${msL('الترتيب الزمني','Time order')}</label>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn sm" data-act="msgup">↑ ${msL('أبكر','Earlier')}</button><button class="btn sm" data-act="msgdn">↓ ${msL('لاحقًا','Later')}</button><span class="small muted">${msL('الرسالة رقم','Message #')} ${idx+1} ${msL('من','of')} ${(d.edges||[]).length}</span></div>${del}`;
     }
     return `<h4>${msL('خصائص التدفق','Flow properties')}</h4>
     <label>${msL('اسم البيانات المنقولة','Data flow label')}</label>
@@ -8409,6 +8542,12 @@ function msPanel(){
     <textarea data-f="attrs">${esc(n.attrs||'')}</textarea>
     <div class="ms-hint">${msL('مثال: *student_id ثم name ثم email في أسطر منفصلة.','Example: *student_id, name, email on separate lines.')}</div>`;
   }
+  if(tab==='cls'&&n.type==='cls'){
+    h+=`<label>${msL('الخصائص — سطر لكل خاصية','Attributes — one per line')}</label>
+    <textarea data-f="attrs">${esc(n.attrs||'')}</textarea>
+    <label>${msL('العمليات — سطر لكل عملية','Methods — one per line')}</label>
+    <textarea data-f="methods">${esc(n.methods||'')}</textarea>`;
+  }
   if(tab==='dfd'&&n.type==='proc')h+=`<div class="ms-hint">${msL('سمِّ العملية "رقم + فعل + مفعول" مثل: 1.0 Manage Borrowing — استخدم سطرًا جديدًا بين الرقم والاسم إن أردت.','Name the process "number + verb + object", e.g. 1.0 Manage Borrowing.')}</div>`;
   if(tab==='dfd'&&n.type==='store')h+=`<div class="ms-hint">${msL('ابدأ اسم المخزن بـ D ورقم: D1 Books.','Start the store name with D + number: D1 Books.')}</div>`;
   return h+del;
@@ -8417,11 +8556,14 @@ function msPanel(){
 function msRender(){
   const tab=MS.tab;
   setCrumbs([{t:'استوديو الرسم الحر'}]);
-  const tabs=[['erd','ERD'],['dfd','DFD'],['schema','Schema']].map(([k,l])=>
-    `<button class="ms-tab ${tab===k?'on':''}" data-tab="${k}">${l} — ${k==='erd'?msL('مخطط الكيانات','Entity Diagram'):k==='dfd'?msL('تدفق البيانات','Data Flow'):msL('مصمم الجداول','Schema Designer')}</button>`).join('');
+  const tabs=[['erd','ERD'],['dfd','DFD'],['schema','Schema'],['uc','Use Case'],['cls','Class'],['seq','Sequence']].map(([k,l])=>
+    `<button class="ms-tab ${tab===k?'on':''}" data-tab="${k}">${l} — ${k==='erd'?msL('مخطط الكيانات','Entity Diagram'):k==='dfd'?msL('تدفق البيانات','Data Flow'):k==='schema'?msL('مصمم الجداول','Schema Designer'):k==='uc'?msL('حالات الاستخدام','Use Case Diagram'):k==='cls'?msL('مخطط الفئات','Class Diagram'):msL('مخطط التسلسل','Sequence Diagram')}</button>`).join('');
   let tools='';
   if(tab==='erd')tools=`<button class="btn sm" data-add="entity">+ ${msL('كيان','Entity')}</button><button class="btn sm" data-add="rel">+ ${msL('علاقة','Relationship')}</button>`;
   else if(tab==='dfd')tools=`<button class="btn sm" data-add="ext">+ ${msL('كيان خارجي','External Entity')}</button><button class="btn sm" data-add="proc">+ ${msL('عملية','Process')}</button><button class="btn sm" data-add="store">+ ${msL('مخزن بيانات','Data Store')}</button>`;
+  else if(tab==='uc')tools=`<button class="btn sm" data-add="actor">+ ${msL('فاعل','Actor')}</button><button class="btn sm" data-add="usecase">+ ${msL('حالة استخدام','Use Case')}</button>`;
+  else if(tab==='cls')tools=`<button class="btn sm" data-add="cls">+ ${msL('فئة Class','Class')}</button>`;
+  else if(tab==='seq')tools=`<button class="btn sm" data-add="part">+ ${msL('مشارك','Participant')}</button><button class="btn sm" data-add="sactor">+ ${msL('فاعل','Actor')}</button>`;
   else tools=`<button class="btn sm" data-add="table">+ ${msL('جدول','Table')}</button>`;
   const bar=`<div class="ms-bar">${tools}
     ${tab!=='schema'?`<button class="btn sm ${msConnect?'ms-mode-on':''}" data-act="connect">${msConnect?msL('وضع الربط: اختر عنصرين','Connect mode: pick two elements'):msL('ربط العناصر','Connect')}</button>`:''}
@@ -8436,7 +8578,7 @@ function msRender(){
     <div class="hero"><div class="in">
       <div class="hello en">MY DRAWING STUDIO</div>
       <h2>${msL('استوديو الرسم الحر — ارسم مشروعك أنت','My Drawing Studio — draw your own project')}</h2>
-      <div class="sub">${msL('ثلاث أدوات رسم كاملة: ERD بعلاقات وكارديناليتي ومفاتيح، وDFD بعمليات ومخازن وتدفقات معنونة، ومصمم Schema يولّد SQL جاهزًا. اسحب العناصر، اربطها، عدّل خصائصها — كل شيء يُحفظ تلقائيًا ويمكن تصديره صورة.', 'Three complete drawing tools: an ERD editor with relationships, cardinality and keys; a DFD editor with processes, stores and labeled flows; and a schema designer that generates ready SQL. Drag, connect, edit — autosaved and exportable.')}</div>
+      <div class="sub">${msL('ست أدوات رسم كاملة: ERD بعلاقات وكارديناليتي ومفاتيح، وDFD بعمليات ومخازن وتدفقات معنونة، وUse Case وClass وSequence، ومصمم Schema يولّد SQL جاهزًا. اسحب العناصر، اربطها، عدّل خصائصها — كل شيء يُحفظ تلقائيًا ويمكن تصديره صورة.', 'Three complete drawing tools: an ERD editor with relationships, cardinality and keys; a DFD editor with processes, stores and labeled flows; and a schema designer that generates ready SQL. Drag, connect, edit — autosaved and exportable.')}</div>
     </div></div>
     <div class="card mt"><div class="ms-wrap">
       <div class="ms-tabs">${tabs}</div>
@@ -8467,12 +8609,13 @@ function msPt(evt){
 }
 function msAddNode(type){
   const d=msDoc();
-  const spot={x:180+(d.seq%5)*70, y:150+(d.seq%4)*80};
+  const spot={x:180+(d.seq%5)*70, y:MS.tab==='seq'?54:150+(d.seq%4)*80};
   if(MS.tab==='schema'){
     const t={id:msUid(d), x:spot.x+120, y:spot.y, name:'new_table', cols:[{n:'id',t:'INT',pk:true,fk:false,ref:''},{n:'name',t:'VARCHAR(100)',pk:false,fk:false,ref:''}]};
     d.tables.push(t); msSel={kind:'table',id:t.id};
   }else{
-    const defs={entity:{label:'Entity',attrs:'*id\nname'},rel:{label:'Relates',attrs:''},ext:{label:'External'},proc:{label:'1.0\nProcess'},store:{label:'D1 Store'}};
+    const defs={entity:{label:'Entity',attrs:'*id\nname'},rel:{label:'Relates',attrs:''},ext:{label:'External'},proc:{label:'1.0\nProcess'},store:{label:'D1 Store'},
+      actor:{label:'Actor'},usecase:{label:'Use Case'},cls:{label:'Class',attrs:'- id : int',methods:'+ method()'},part:{label:': Participant'},sactor:{label:'Actor'}};
     const n=Object.assign({id:msUid(d),type,x:spot.x,y:spot.y},defs[type]||{label:'Node'});
     d.nodes.push(n); msSel={kind:'node',id:n.id};
   }
@@ -8491,6 +8634,13 @@ function msTryConnect(id){
     if(a.type==='store'&&b.type==='store'){ toast(msL('ممنوع: تدفق مباشر بين مخزنين — مرّر بعملية أولًا','Illegal: direct flow between two data stores — route it through a process'),'err'); msConnectFrom=null; msRefresh(); return; }
     if((a.type==='ext'&&b.type==='store')||(a.type==='store'&&b.type==='ext')){ toast(msL('ممنوع: كيان خارجي لا يتصل بمخزن مباشرة — عبر عملية فقط','Illegal: an external entity never touches a store directly — only via a process'),'err'); msConnectFrom=null; msRefresh(); return; }
     d.edges.push({id:msUid(d),from:a.id,to:b.id,label:'Data'});
+  }else if(MS.tab==='uc'){
+    if(a.type==='actor'&&b.type==='actor'){ toast(msL('ممنوع: لا علاقة مباشرة بين فاعلين','Illegal: no direct actor-to-actor link'),'err'); msConnectFrom=null; msRefresh(); return; }
+    d.edges.push({id:msUid(d),from:a.id,to:b.id,type:'assoc',label:''});
+  }else if(MS.tab==='cls'){
+    d.edges.push({id:msUid(d),from:a.id,to:b.id,type:'assoc',label:'',cf:'',ct:''});
+  }else if(MS.tab==='seq'){
+    d.edges.push({id:msUid(d),from:a.id,to:b.id,type:'sync',label:'message()'});
   }
   msConnectFrom=null; msSave(); msRefresh();
   toast(msL('تم إنشاء الربط — اضغط الخط لتحرير خصائصه','Link created — click the line to edit it'),'ok');
@@ -8534,7 +8684,7 @@ function msAction(act){
     if(MS.tab==='schema')MS.schema.tables=[]; else msDoc().nodes=[], msDoc().edges=[];
     msSel=null; msSave(); msRender(); }); return; }
   if(act==='example'){ confirmModal(msL('تحميل المثال الجاهز؟','Load the ready example?'),msL('سيستبدل عملك الحالي في هذا التبويب.','It will replace your current work in this tab.'),msL('تحميل','Load'),false,()=>{
-    if(MS.tab==='erd')MS.erd=msExERD(); else if(MS.tab==='dfd')MS.dfd=msExDFD(); else MS.schema=msExSchema();
+    if(MS.tab==='erd')MS.erd=msExERD(); else if(MS.tab==='dfd')MS.dfd=msExDFD(); else if(MS.tab==='uc')MS.uc=msExUC(); else if(MS.tab==='cls')MS.cls=msExClass(); else if(MS.tab==='seq')MS.seq=msExSeq(); else MS.schema=msExSchema();
     msSel=null; msSave(); msRender(); }); return; }
   if(act==='svg')return msExportSVG();
   if(act==='png')return msExportPNG();
@@ -8546,6 +8696,12 @@ function msAction(act){
     else if(msSel.kind==='table'){ d.tables=d.tables.filter(t=>t.id!==msSel.id); }
     else{ d.nodes=d.nodes.filter(n=>n.id!==msSel.id); d.edges=d.edges.filter(e=>e.from!==msSel.id&&e.to!==msSel.id); }
     msSel=null; msSave(); msRender(); return;
+  }
+  if(act==='msgup'||act==='msgdn'){
+    if(!msSel||msSel.kind!=='edge')return;
+    const es=d.edges||[]; const i=es.findIndex(x=>x.id===msSel.id); const j=act==='msgup'?i-1:i+1;
+    if(i<0||j<0||j>=es.length)return;
+    const tmp=es[i]; es[i]=es[j]; es[j]=tmp; msSave(); msRefresh(); return;
   }
   if(act==='addcol'){
     const t=(d.tables||[]).find(x=>msSel&&x.id===msSel.id);
@@ -8580,7 +8736,7 @@ function msBindCanvas(){
     const n=msNodeById(msDrag.id); if(!n)return;
     const p=msPt(ev);
     n.x=Math.max(40,Math.min(MS_W-40,p.x-msDrag.dx));
-    n.y=Math.max(36,Math.min(MS_H-36,p.y-msDrag.dy));
+    n.y=MS.tab==='seq'?54:Math.max(36,Math.min(MS_H-36,p.y-msDrag.dy));
     msDrag.moved=true;
     const g=svg.querySelector(`[data-nid="${n.id}"]`);
     if(g)g.setAttribute('transform',`translate(${n.x} ${n.y})`);
