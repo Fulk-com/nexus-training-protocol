@@ -2904,6 +2904,16 @@ function normTxt(s){return String(s||'').toLowerCase().replace(/[\u064B-\u0652]/
 function createQuiz(el,questions,opts){
   opts=opts||{};
   if(el&&el.classList)el.classList.add('quiz');
+  /* shuffle choice order per attempt so the correct answer is not at a fixed position (report item 27) */
+  questions=questions.map(q=>{
+    if((q.type==='mcq'||q.type==='multi')&&Array.isArray(q.opts)&&q.opts.length>2){
+      const order=shuffleArr(q.opts.map((_,i)=>i));
+      const nq=Object.assign({},q,{opts:order.map(i=>q.opts[i])});
+      nq.a=Array.isArray(q.a)?q.a.map(a=>order.indexOf(a)):order.indexOf(q.a);
+      return nq;
+    }
+    return q;
+  });
   const st={idx:0, first:[], attempts:qs=>0, done:false, qState:questions.map(()=>({attempts:0,correct:false,half:false,revealed:false}))};
   let ui={};
   function headHTML(){
@@ -3624,6 +3634,7 @@ MODULES.push({
       [{ar:'معرفة رأي 500 مستخدم في ميزة',en:'Opinion of 500 users on a feature'},{ar:'استبيان',en:'Questionnaire'}],
       [{ar:'اكتشاف خطوة سرية تُنسيَ دائمًا في الشرح',en:'Finding an always-forgotten secret step'},{ar:'ملاحظة ميدانية',en:'Observation'}],
       [{ar:'فهم بيانات نموذج التسجيل الورقي',en:'Understanding the paper registration form'},{ar:'تحليل وثائق',en:'Document analysis'}]],
+     ex:{ar:'القاعدة: «لماذا» والأسباب العميقة → مقابلة؛ رأي عدد كبير بسرعة → استبيان؛ خطوات خفية لا تُروى → ملاحظة ميدانية؛ ما هو موثق أصلًا → تحليل وثائق.',en:'Rule: deep "why" → interview; many opinions fast → questionnaire; hidden unspoken steps → observation; already-documented data → document analysis.'},
      hint:{ar:'العمق→مقابلة، الاتساع→استبيان، الخفي→ملاحظة، الموجود→وثائق.',en:'Depth→interview, breadth→survey, hidden→observation, existing→documents.'}},
     {type:'tf', q:{ar:'الاستبيان أفضل وسيلة لفهم أسباب رضا المستخدمين بعمق.',en:'Questionnaires are the best way to deeply understand reasons behind satisfaction.'},
      a:false, ex:{ar:'الاستبيان يجمع تكرارات وليس أسبابًا عميقة؛ المقابلات أداة "اللماذا".',en:'Surveys capture breadth; interviews capture the why.'},
@@ -3876,6 +3887,7 @@ MODULES.push({
       [{ar:'تصدير تقارير شهرية',en:'Monthly report export'},{ar:'Should — مهمة لكن مؤجلة',en:'Should have'}],
       [{ar:'وضع ليلي للواجهة',en:'Dark mode'},{ar:'Could — تحسين اختياري',en:'Could have'}],
       [{ar:'دمج ذكاء اصطناعي للتشخيص',en:'AI diagnosis integration'},{ar:'Won\u2019t — هذه المرحلة',en:'Won\u2019t have (this time)'}]],
+     ex:{ar:'MoSCoW تصنّف حسب أثر الغياب: حجز الموعد هو قلب النظام (Must)، التقارير مهمة لكنها تنتظر (Should)، الوضع الليلي تحسين (Could)، وتشخيص الذكاء الاصطناعي خارج هذه المرحلة صراحة (Won’t).',en:'MoSCoW sorts by impact of absence: booking is the core (Must), reports can wait (Should), dark mode is a nicety (Could), AI diagnosis is explicitly out this time (Won’t).'},
      hint:{ar:'اسأل: ماذا يحدث لو أُسقطت هذه الميزة من الإصدار الأول؟',en:'Ask: what breaks if this is dropped from v1?'}},
     {type:'mcq', q:{ar:'معنى W في MoSCoW:',en:'What does the W stand for?'},
      opts:[{ar:'Websites',en:'Websites'},{ar:'Won\u2019t have — لن تكون في هذه الإصدارة',en:'Won\u2019t have this time'},{ar:'Wonderful',en:'Wonderful'},{ar:'Weekly',en:'Weekly'}],
@@ -4048,6 +4060,7 @@ MODULES.push({
       [{ar:'حالة الاستخدام',en:'Use case'},{ar:'شكل بيضاوي داخل الحدود',en:'Ellipse inside the boundary'}],
       [{ar:'«include»',en:'«include»'},{ar:'خط متقطع بسهم من الأساس',en:'Dashed arrow from the base'}],
       [{ar:'تعميم Generalization',en:'Generalization'},{ar:'سهم مفرغ نحو الأب',en:'Hollow arrow to the parent'}]],
+     ex:{ar:'الترميز يحمل الموضع والاتجاه: الفاعل عصا خارج الحدود دائمًا، وحالة الاستخدام بيضاوي داخلها، و«include» متقطع سهمه من الأساس إلى المُدرَج، والتعميم سهمه مفرغ نحو الأب.',en:'Notation encodes position and direction: actor = stick figure always outside, use case = ellipse inside, «include» = dashed arrow from the base, generalization = hollow arrow to the parent.'},
      hint:{ar:'راجع الأرقام ①–⑦ في المخطط المُشرَّح.',en:'Review badges 1–7 in the annotated diagram.'}}
    ]},
   /* 3.2 Activity */
@@ -4171,7 +4184,7 @@ MODULES.push({
      a:false, ex:{ar:'العكس: المتزامنة = انتظار. غير المتزامنة (سهم مفتوح) هي "أطلق وانسَ".',en:'Opposite: synchronous = waits. Asynchronous (open arrow) is fire-and-forget.'},
      hint:{ar:'Sync = توقف وانتظار.',en:'Sync = stop and wait.'}},
     {type:'fill', q:{ar:'الإطار الذي يعرض مسارات بديلة مشروطة [valid]/[invalid] في مخطط التسلسل يسمى ______.',en:'The fragment showing guarded alternative paths in a sequence diagram is ______.'},
-     accept:['alt','alt fragment'], loose:true, placeholder:'...',
+     accept:['alt','alt fragment','إطار البدائل','البدائل'], loose:true, placeholder:'...',
      ex:{ar:'alt fragment — إطار البدائل. أخواه: opt للاختياري وloop للتكرار.',en:'The alt fragment. Siblings: opt (optional) and loop (repetition).'},
      hint:{ar:'ثلاثة أحرف: بدائل.',en:'Three letters: alternatives.'}}
    ]},
@@ -4258,17 +4271,17 @@ MODULES.push({
       {type:'multi', q:{ar:'أي مما يلي أخطاء حقيقية في Use Case Diagram؟ (اختر الكل)',en:'Which are real use-case mistakes? (select all)'},
        opts:[{ar:'الفاعل داخل حدود النظام',en:'Actor inside the boundary'},{ar:'«extend» يشير من الأساس إلى التمديد',en:'«extend» pointing from base to extension'},{ar:'حالات استخدام داخل الحدود',en:'Use cases inside the boundary'},{ar:'كل نقرة زر حالة استخدام',en:'Every click drawn as a use case'}],
        a:[0,1,3], ex:{ar:'الخطأ: فاعل داخل الحدود، وعكس سهم extend، وتفاصيل نقرات كحالات. أما وجود الحالات داخل الحدود فهذا صحيح!',en:'Boundary placement, reversed extend and clicks-as-cases are wrong; use cases inside is correct.'}},
-      {type:'fill', q:{ar:'الإطار الذي يعرض مسارات بديلة [valid]/[invalid] في مخطط التسلسل يسمى ______.',en:'The fragment showing alternative guards in a sequence diagram is ______.'},
-       accept:['alt','alt fragment'], loose:true, placeholder:'...',
-       ex:{ar:'alt fragment — إطار البدائل.',en:'Alt fragment.'}},
+      {type:'fill', q:{ar:'الرسالة المتقطعة التي تعود بها القيمة من الكائن المستدعَى إلى المستدعي في مخطط التسلسل تسمى رسالة ______.',en:'The dashed message carrying a value back to the caller in a sequence diagram is a ______ message.'},
+       accept:['return','return message','عودة','رجوع','رسالة عودة','رسالة العودة'], loose:true, placeholder:'...',
+       ex:{ar:'Return Message — رسالة عودة: سهم متقطع يحمل النتيجة راجعًا إلى المستدعي.',en:'A return message: dashed arrow carrying the result back.'}},
       {type:'order', q:{ar:'رتّب عناصر مخطط نشاط من البداية للنهاية:',en:'Order activity elements from start to end:'},
        items:[{ar:'Initial Node',en:'Initial node'},{ar:'Decision',en:'Decision'},{ar:'Merge',en:'Merge'},{ar:'Final Node',en:'Final node'}],
        a:[0,1,2,3], ex:{ar:'بداية → قرار → دمج المسارات → نهاية.',en:'Start → decide → merge → end.'}},
-      {type:'mcq', q:{ar:'Multiplicity "0..*" بين Member وLoan تعني:',en:'Multiplicity 0..* between Member and Loan means:'},
-       opts:[{ar:'قارئ واحد واستعارة واحدة',en:'One member, one loan'},{ar:'قارئ واحد قد لا يكون له أي استعارة أو أكثر',en:'One member may have zero or many loans'},{ar:'لا علاقة بينهما',en:'No relationship'},{ar:'استعارة واحدة لكل قارئ',en:'One loan per member'}],a:1,
-       ex:{ar:'0..* = صفر أو أكثر من جهة العدد.',en:'0..* = zero or more on that side.'}},
-      {type:'tf', q:{ar:'مخطط الفئات مخطط سلوكي Behavioral وليس هيكليًا.',en:'Class diagrams are behavioral, not structural.'},a:false,
-       ex:{ar:'مخطط الفئات هو أهم المخططات الهيكلية Structural؛ السلوكية هي Use Case والنشاط والتسلسل.',en:'Class is structural; use case/activity/sequence are behavioral.'}}
+      {type:'mcq', q:{ar:'في مخطط الفئات، العلاقة التي يموت فيها الجزء بموت الكل (حذف الطلب يحذف بنوده) تسمى:',en:'In a class diagram, the strong ownership where parts die with the whole (deleting an order deletes its lines) is:'},
+       opts:[{ar:'تجميع Aggregation',en:'Aggregation'},{ar:'احتواء Composition',en:'Composition'},{ar:'اقتران Association',en:'Association'},{ar:'وراثة Inheritance',en:'Inheritance'}],a:1,
+       ex:{ar:'Composition (معين ممتلئ): ملكية قوية ودورة حياة مرتبطة؛ الـ Aggregation (معين مفرغ) مشاركة أضعف ويعيش الجزء مستقلًا.',en:'Composition (filled diamond): strong ownership, linked lifecycle; aggregation (hollow) is weaker, parts live on.'}},
+      {type:'tf', q:{ar:'في مخطط النشاط Activity، عقدة Fork تقسّم تدفقًا واحدًا إلى تدفقات متوازية تعمل في الوقت نفسه.',en:'In an activity diagram, a Fork node splits one flow into parallel flows running concurrently.'},a:true,
+       ex:{ar:'صحيح: Fork للتوازي وJoin المقابلة لها تنتظر اكتمال كل الفروع قبل المتابعة.',en:'True: Fork splits into parallel branches; its Join waits for all of them.'}}
     ]
   }
 });
@@ -4408,6 +4421,7 @@ MODULES.push({
       [{ar:'بيضاوي بخط تحت الاسم',en:'Oval, name underlined'},{ar:'خاصية مفتاحية PK',en:'Key attribute (PK)'}],
       [{ar:'معين',en:'Diamond'},{ar:'علاقة Relationship',en:'Relationship'}],
       [{ar:'مستطيل مزدوج',en:'Double rectangle'},{ar:'كيان ضعيف Weak Entity',en:'Weak entity'}]],
+     ex:{ar:'في Chen: المستطيل كيان، والمزدوج كيان ضعيف يعتمد على غيره، والمعين علاقة، والبيضاوي خاصية — وإن كان اسمها تحته خط فهي المفتاحية.',en:'Chen: rectangle = entity, double rectangle = weak entity, diamond = relationship, oval = attribute — underlined means key attribute.'},
      hint:{ar:'راجع الأرقام ①–⑥.',en:'Review badges 1–6.'}}
    ]},
   /* 4.2 DFD */
@@ -4479,6 +4493,7 @@ MODULES.push({
       [{ar:'دائرة مرقمة 1.0',en:'Numbered circle 1.0'},{ar:'عملية Process',en:'Process'}],
       [{ar:'مستطيل مفتوح D1',en:'Open rectangle D1'},{ar:'مخزن بيانات Data Store',en:'Data store'}],
       [{ar:'سهم معنون',en:'Labeled arrow'},{ar:'تدفق بيانات Data Flow',en:'Data flow'}]],
+     ex:{ar:'رموز DFD الأربعة فقط: مستطيل = كيان خارجي (مصدر/مصب)، دائرة مرقمة = عملية تحويل، مستطيل مفتوح مرمّز D = مخزن، سهم معنون باسم البيانات = تدفق.',en:'Only four DFD symbols: rectangle = external entity, numbered circle = process, open D-coded rectangle = store, labeled arrow = data flow.'},
      hint:{ar:'المربع للخارج، الدائرة للتحويل، المفتوح للتخزين، السهم للحركة.',en:'Box=outside, circle=transform, open=storage, arrow=movement.'}}
    ]},
   /* 4.3 من ERD إلى Schema و SQL */
@@ -4548,7 +4563,7 @@ MODULES.push({
      a:false, ex:{ar:'النوع يجب أن يطابق تمامًا (INT ← INT) وإلا رفضت قاعدة البيانات القيد.',en:'Types must match exactly or the database rejects the constraint.'},
      hint:{ar:'الاسم لا يكفي.',en:'Names are not enough.'}},
     {type:'fill', q:{ar:'الأمر الذي ينشئ جدولًا جديدًا في SQL هو ______ TABLE.',en:'The SQL command that creates a new table is ______ TABLE.'},
-     accept:['create'], loose:true, placeholder:'...',
+     accept:['create','create table'], loose:true, placeholder:'...',
      ex:{ar:'CREATE TABLE — رأس أوامر DDL كلها.',en:'CREATE TABLE — the head of all DDL.'},
      hint:{ar:'فعل إنشاء بالإنجليزية.',en:'The English verb for making.'}}
    ]}
@@ -4564,9 +4579,9 @@ MODULES.push({
        a:[0,1,2], ex:{ar:'الوسيط يحمل FK مزدوجة وبيانات العلاقة؛ لا نكرر اسم الطالب (نُعيد الارتباط بالـ PK).',en:'Two FKs plus relationship data; never duplicate names.'}},
       {type:'tf', q:{ar:'في Context Diagram لا تظهر مخازن البيانات أبدًا.',en:'Data stores never appear in a context diagram.'},a:true,
        ex:{ar:'الـ Context يعرض النظام كنقطة واحدة مع خارج العالم — الداخلية (بما فيها المخازن) مخفية.',en:'Internals, stores included, are hidden.'}},
-      {type:'mcq', q:{ar:'العملية التي تدخلها بيانات ولا تخرج منها شيئًا تسمى:',en:'A process with inputs but no outputs is:'},
-       opts:[{ar:'معجزة Miracle',en:'A miracle'},{ar:'ثقب أسود Black Hole',en:'A black hole'},{ar:'مخزن بيانات',en:'A data store'},{ar:'كيان خارجي',en:'An external entity'}],a:1,
-       ex:{ar:'ثقب أسود Black Hole: مدخلات بلا مخرجات. والعكس (مخرجات بلا مدخلات) يسمى معجزة Miracle.',en:'A black hole: inputs, no outputs. The reverse (outputs with no inputs) is a miracle.'}},
+      {type:'mcq', q:{ar:'في DFD، تدفق بيانات مباشر من مخزن بيانات إلى كيان خارجي (دون عملية وسيطة):',en:'In a DFD, a data flow drawn directly from a data store to an external entity (no process between):'},
+       opts:[{ar:'مسموح دائمًا للقراءة',en:'Always allowed for reads'},{ar:'ممنوع — البيانات لا تتحرك إلا عبر عملية تحوّلها',en:'Illegal — data only moves through a process'},{ar:'مسموح في Level 0 فقط',en:'Allowed in Level 0 only'},{ar:'مسموح إن كان التدفق للقراءة والكتابة معًا',en:'Allowed for read+write flows'}],a:1,
+       ex:{ar:'قاعدة الاتصال: المخزن والكيان الخارجي لا يتصلان ببعضهما مباشرة أبدًا؛ كل حركة بيانات تمر عبر Process.',en:'Connection rule: stores and external entities never connect directly; every data movement passes through a process.'}},
       {type:'order', q:{ar:'رتّب مستويات DFD من الأعلى تجريدًا للأسفل:',en:'Order DFD levels top-down:'},
        items:[{ar:'Context',en:'Context'},{ar:'Level 0',en:'Level 0'},{ar:'Level 1',en:'Level 1'}],
        a:[0,1,2], ex:{ar:'Context ثم Level 0 ثم Level 1: كل مستوى يفجر عملية من فوقه.',en:'Context → Level 0 → Level 1.'}},
@@ -4719,7 +4734,7 @@ MODULES.push({
      a:false, ex:{ar:'الاختبار يكشف وجود الأخطاء لا غيابها — لا يوجد برنامج "مثبت خلوّه" أبدًا.',en:'Testing shows presence of defects, never absence.'},
      hint:{ar:'هل يمكن فحص كل المدخلات الممكنة أصلًا؟',en:'Can all inputs even be enumerated?'}},
     {type:'fill', q:{ar:'الحقل الذي يُكتب فيه "ما حدث فعلًا بعد التنفيذ" يسمى ______ Result.',en:'The field recording what happened at execution is ______ result.'},
-     accept:['actual','النتيجة الفعلية'], loose:true, placeholder:'...',
+     accept:['actual','actual result','النتيجة الفعلية','النتيجه الفعليه','ما حدث فعليًا'], loose:true, placeholder:'...',
      ex:{ar:'Actual Result — النتيجة الفعلية؛ و(Expected) تُكتب مسبقًا.',en:'Actual result.'}},
     {type:'mcq', q:{ar:'مستخدم حقيقي يجرّب النظام ويقول "نعتمده" — هذا مستوى:',en:'A real user tries the system and says "approved" — this level is:'},
      opts:[{ar:'Unit Testing',en:'Unit testing'},{ar:'Integration',en:'Integration'},{ar:'Acceptance UAT',en:'Acceptance UAT'},{ar:'Regression',en:'Regression'}],
@@ -4864,6 +4879,7 @@ MODULES.push({
       [{ar:'مطور Backend',en:'Backend dev'},{ar:'ERD و Sequence',en:'ERD & sequence'}],
       [{ar:'المصمم',en:'Designer'},{ar:'User Stories و Wireframes',en:'Stories & wireframes'}],
       [{ar:'صاحب المشروع',en:'Sponsor'},{ar:'أهداف الأعمال والنطاق',en:'Business goals & scope'}]],
+     ex:{ar:'كل دور يستهلك من الحزمة ما يبني عليه عمله: المختبر يشتق حالاته من معايير القبول، والـ Backend ينفذ الـ ERD والتسلسل، والمصمم يبني على القصص والـ Wireframes، وصاحب المشروع يراجع الأهداف والنطاق.',en:'Each role consumes what their work builds on: testers derive cases from acceptance criteria, backend devs implement the ERD and sequence diagrams, designers build on stories and wireframes, sponsors review goals and scope.'},
      hint:{ar:'كل مستهلك يقرأ ما يخدم دوره.',en:'Each consumer reads their role\u2019s artifacts.'}},
     {type:'order', q:{ar:'رتّب إنتاج الحزمة زمنيًا:',en:'Order the pack production:'},
      items:[{ar:'أهداف الأعمال',en:'Business goals'},{ar:'SRS و User Stories',en:'SRS & stories'},{ar:'UML + ERD + DFD',en:'UML + ERD + DFD'},{ar:'Wireframes',en:'Wireframes'},{ar:'Test Cases',en:'Test cases'}],
@@ -4896,7 +4912,7 @@ MODULES.push({
      opts:[{ar:'اختيار قاعدة البيانات',en:'Pick a database'},{ar:'فهم المشكلة والهدف بوضوح',en:'Clearly understand problem and goal'},{ar:'رسم Sequence',en:'Draw a sequence diagram'},{ar:'فتح مستودع Git',en:'Create the Git repo'}],
      a:1, ex:{ar:'الحل قبل فهم المشكلة أشهر أسباب فشل المشاريع.',en:'Solution-first is the classic failure mode.'}},
     {type:'mcq', q:{ar:'أي وزن أعلى في تقييم المهمة النهائية؟',en:'Which carries the highest final-mission weight?'},
-     opts:[{ar:'UML Modeling 25%',en:'UML 25%'},{ar:'Testing 15%',en:'Testing 15%'},{ar:'Wireframe 10%',en:'Design 10%'},{ar:'Concepts 10%',en:'Concepts 10%'}],
+     opts:[{ar:'UML Modeling 25%',en:'UML 25%'},{ar:'Testing 15%',en:'Testing 15%'},{ar:'فهم التدفق والتصميم 10%',en:'Design 10%'},{ar:'Concepts 10%',en:'Concepts 10%'}],
      a:0, ex:{ar:'النمذجة UML 25% الأعلى — ثم المتطلبات والبيانات 20% لكل منهما.',en:'UML 25% tops the rubric.'}}
    ]}
   ],
@@ -5570,6 +5586,7 @@ function boot(){
     e.preventDefault();
     navigate(a.getAttribute('href'));
   });
+  MODULES.forEach(m=>{const mins=m.lessons.reduce((s,l)=>s+(+l.minutes||0),0)+20; m.est=mins>=90?('نحو '+(Math.round(mins/6)/10)+' ساعة · '+mins+' دقيقة'):('نحو '+mins+' دقيقة');});
   updateHUD();
   renderRoute();
   runWelcome();
